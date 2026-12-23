@@ -41,13 +41,14 @@ let mapController                                      =null;
 let radarController                                        =null;
 // 操作時だけ再生し、再操作では前の動きを止める。
 const activeMotion=new WeakMap                       ();
-function enterMotion(el            ,direction=0){
+function enterMotion(el            ,direction=0,stationary=false){
  if(typeof el.animate!=='function'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  activeMotion.get(el)?.cancel();
- const animation=el.animate([
+ const frames=stationary?[{opacity:.65},{opacity:1}]:[
   {opacity:.65,transform:'translate3d('+(direction*12)+'px, 4px, 0) scale(.99)'},
   {opacity:1,transform:'translate3d(0, 0, 0) scale(1)'}
- ],{duration:270,easing:'cubic-bezier(.22, 1, .36, 1)'});
+ ];
+ const animation=el.animate(frames,{duration:270,easing:'cubic-bezier(.22, 1, .36, 1)'});
  activeMotion.set(el,animation);
  animation.onfinish=()=>{if(activeMotion.get(el)===animation)activeMotion.delete(el);};
 }
@@ -163,7 +164,7 @@ function openDay(d       ){if(!inRange(d))return;selectedHour=null;date=d;setScr
 function changeDay(n       ){
  const d=shift(date,n);if(!inRange(d))return;
  const wasDaily=screen==='daily';openDay(d);
- if(wasDaily){enterMotion($('daily-datebar'),n);enterMotion($(radar?'reading':'daily-frame'),n);}
+ if(wasDaily){enterMotion($('daily-datebar'),0,true);enterMotion($('daily-frame'),0,true);}
 }
 function today(){selectedHour=null;date=jstDate();setScreen('daily');}
 function renderDaily(){
