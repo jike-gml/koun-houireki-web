@@ -1,0 +1,254 @@
+[hidden]{display:none!important}
+.datebar h2,.cell-date,.dow,.monthHead h2{font-family:var(--koun-gothic)}
+.mast h1,.reading-panel,.copy{font-family:var(--koun-mincho)}
+.settings-panel input:not([type=checkbox]),.settings-panel select{display:block;width:100%;padding:.55rem;margin:.3rem 0 .8rem;border:1px solid var(--line);background:var(--panel);color:var(--txt);border-radius:8px;font:inherit}
+.calendar-nav{display:flex;justify-content:space-between;margin:4px 0 8px}
+.calendar-nav button{min-height:36px}
+.launch-mark{display:grid;animation:koun-intro 1.4s ease both;pointer-events:none}
+@keyframes koun-intro{0%,70%{opacity:1}100%{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.launch-mark{animation:none;display:none}}
+/* Calendar badges and typography follow the sample's theme variables. */
+#calendar #legend .fortune-filter .badge{border:1px solid currentColor;border-radius:999px}
+#calendar .week-score{font-size:13px;line-height:1.25}
+#calendar .week-copy{font-family:var(--koun-mincho);font-size:14px;line-height:1.5}
+#calendar .cal-day-ways .good{color:var(--good)}
+#calendar .cal-day-ways .warn{color:var(--warn)}
+
+/* Unselected hour cells stay quiet. The selected cell retains a visible outline. */
+#calendar .hour-table td button{border:1px solid transparent;background:transparent;border-radius:5px}
+#calendar .hour-table td button.hour-quiet .hour-level{color:var(--soft);font-weight:400}
+#calendar .hour-table td button[aria-pressed=true]{border-color:var(--cal-pick-border);background:var(--cal-slot-pick);box-shadow:inset 0 0 0 1px var(--cal-pick-border)}
+#calendar .hour-table td button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+#hour-detail-copy{display:flex;flex-wrap:wrap;gap:3px 8px}
+.map-panel{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:10px;color:var(--txt)}
+.map-panel p{margin:4px 0 8px;font-size:13px;line-height:1.5}
+.map-viewport{position:relative;height:clamp(230px,65vw,370px);overflow:hidden;background:#dbe3e7;touch-action:none;cursor:crosshair;border:1px solid var(--line);border-radius:8px}
+.map-tiles,.map-overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.map-tiles img{position:absolute;width:256px;height:256px;max-width:none;user-select:none}
+.map-attribution{text-align:right;font:11px/1.5 system-ui,sans-serif}
+.map-attribution a{color:inherit;text-decoration:underline}
+.map-tools,.map-coordinates{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0;align-items:end}
+.map-coordinates label{display:grid;font-size:12px;flex:1;min-width:85px}
+.map-coordinates input{width:100%;min-width:0;background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:5px;font:inherit}
+.map-tools button[aria-pressed=true]{background:var(--cal-pick-bg);border-color:var(--cal-pick-border);color:var(--cal-pick-ink)}
+#calendar .monthHead h2{font-family:var(--koun-gothic);font-size:clamp(17px,5vw,21px);line-height:1.2}
+#month-open:disabled{opacity:1;cursor:default}
+#month-open:disabled .detail-link{display:none}
+.offline-map-layer{width:100%;height:100%;background:#dcecf4}
+.offline-map-label{font:600 10px system-ui,sans-serif;fill:#253b32;paint-order:stroke;stroke:#dcebcf;stroke-width:2px}
+.radar-nav[hidden]{display:none!important}
+.radar-nav{z-index:2}
+.radar-nav button{background:#152331b8;border-radius:6px}
+.radar-stage .radar-dial{touch-action:none;cursor:grab}
+.radar-stage .radar-dial:active{cursor:grabbing}
+/* 実地図とホーム登録 */
+.map-layers,.home-dialog-actions,.destination-tools>div:first-of-type{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.map-layers button{flex:1;white-space:nowrap}
+.map-layers button[aria-pressed=true]{background:var(--cal-pick-bg);border-color:var(--cal-pick-border);color:var(--cal-pick-ink)}
+.map-panel{margin-top:4px;padding:8px}
+.map-viewport{height:clamp(260px,75vw,480px)}
+.map-attribution{text-align:right;font-size:10px}
+.map-overlay{overflow:hidden}
+#home-dialog{width:min(94vw,510px);max-height:90dvh;overflow:auto}
+#home-dialog::backdrop{background:#07111ac0}
+#home-dialog h2{margin:0 0 8px}
+#home-dialog p,.destination-tools label{font-size:14px}
+#home-dialog .map-panel{margin:8px 0}
+#destination-query{min-width:0;flex:1}
+#destination-results{display:grid;gap:3px}
+#destination-results button{text-align:left}
+.map-viewport{touch-action:none;user-select:none}
+.map-nav{position:absolute;right:6px;bottom:6px;display:grid;gap:4px;z-index:2}
+.map-nav button{width:40px;height:40px;min-height:40px;padding:0;border:1px solid #77838b;border-radius:8px;background:#182b38ed;color:#fff;font-size:22px;line-height:1}
+.map-scale{position:absolute;left:8px;bottom:8px;display:grid;gap:2px;justify-items:start;padding:3px 6px;background:#162530e8;color:#fff;border-radius:4px;font:11px/1.2 system-ui,sans-serif;pointer-events:none}
+.map-scale i{height:5px;border:solid #fff;border-width:0 1px 1px}
+#map-location-status:empty{display:none}
+.map-north{position:absolute;right:9px;top:7px;display:grid;justify-items:center;background:#162530e8;color:white;padding:3px 6px;border-radius:4px;pointer-events:none;font:14px/1 system-ui,sans-serif}
+.map-north small{font-size:11px}
+#home-dialog .destination-tools,#home-dialog #map-locate,#home-dialog #map-edit-home,#home-dialog #map-location-status{display:none!important}
+
+/* レーダーの地図と登録操作 */
+.map-viewport{background:#126343;cursor:grab}
+.map-viewport[data-selecting=true]{cursor:crosshair}
+.map-tiles{opacity:.82;filter:sepia(.16) saturate(.78)}
+.map-viewport::after{content:"";position:absolute;inset:0;pointer-events:none;
+ background-color:#08764f35;
+ background-image:linear-gradient(#174c3970 1px,transparent 1px),linear-gradient(90deg,#174c3970 1px,transparent 1px);
+ background-size:28px 28px}
+.map-overlay{z-index:1}
+.map-scale,.map-north{z-index:2}
+.map-nav{z-index:3}
+.home-start-actions,.destination-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+#home-gps,#destination-select,#home-confirm{background:#245342;color:#fff;border-color:#73b79a;font-weight:650}
+#destination-select[aria-pressed=true]{background:#374b55;border-color:#a9c5d2}
+.home-coordinate-details{margin:6px 0}
+.home-coordinate-details summary{font-size:13px;color:var(--soft)}
+.destination-tools{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
+#home-dialog .map-viewport{height:clamp(210px,52vw,340px)}
+@media(prefers-reduced-motion:reduce){.map-viewport{scroll-behavior:auto}}
+
+/* ホーム設定では淡色地図を一枚だけ表示する */
+#home-dialog{width:min(98vw,540px);padding:10px;box-sizing:border-box}
+#home-dialog .map-layers,#home-dialog .map-help,#home-dialog #map-status{display:none!important}
+#home-dialog .map-panel{padding:0;border:0;margin:8px 0}
+#home-dialog .map-viewport{width:100%;height:auto;aspect-ratio:1;min-height:0;max-height:none}
+#home-dialog .map-tiles{filter:none;opacity:1}
+#home-dialog .map-viewport::after{display:none}
+#home-dialog .map-nav{grid-template-columns:40px}
+#home-dialog-title,#map-edit-home{margin-inline:3px}
+
+/* 年盤・月盤などの条件付き方位 */
+.conditional{color:#e6bb72}
+.conditional-wedge{fill:#bf9148;fill-opacity:.72;stroke:none}
+.mini-conditional{fill:#bf9148;stroke:none}
+#reason{white-space:pre-line}
+:root[data-theme=light] .conditional{color:#805515}
+
+.compass .conditional-wedge,.compass .mini-conditional{fill:#bf9148;stroke:none}
+.compass text.conditional{fill:#bf9148}
+
+/* 月間・週間・5日間の見出しを同じ位置と文字サイズにする。 */
+#calendar .cal-modes {margin-bottom:13px;}
+#calendar .monthHead {
+ display:flex;align-items:baseline;justify-content:space-between;
+ flex-wrap:nowrap;gap:0 6px;margin:0 0 3px;
+}
+#calendar[data-mode] .monthHead h2 {
+ font-family:var(--koun-gothic);font-size:clamp(17px,5vw,21px);line-height:1.2;
+ margin:0;min-width:0;text-align:left;font-variant-numeric:tabular-nums;
+}
+#calendar .monthHead small {font-size:11px;white-space:nowrap;color:var(--soft);text-align:right;}
+#calendar .calendar-nav {margin:4px 0 8px;}
+#calendar .hour-scroll {overflow-x:hidden;scroll-behavior:auto;overflow-anchor:none;touch-action:pan-y pinch-zoom;}
+#calendar .hour-table thead th.entered-date {animation:hour-date-glow 1.1s ease-out both;}
+:root[data-theme=light] #calendar .hour-table thead th.entered-date {animation:light-date-glow 1.1s ease-out both;}
+@media(prefers-reduced-motion:reduce) {
+ #calendar .hour-table thead th.entered-date {animation:none;}
+}
+
+/* メイン画面の赤線で示された範囲を一枚の枠にまとめる。 */
+.daily-frame {
+ --daily-surface:#202b36;
+ --daily-border:#52616e;
+ margin:8px 0 12px;
+ padding:clamp(10px,3vw,16px);
+ border:1px solid var(--daily-border);
+ border-radius:16px;
+ background:var(--daily-surface);
+}
+:root[data-theme=light] .daily-frame {--daily-surface:#f1f2f4;--daily-border:#a9b7c2;}
+.daily-frame .summary {margin:2px 0 10px;}
+.daily-frame .daily-pair {padding-bottom:10px;}
+.daily-cards {display:flex;flex-direction:column;}
+.daily-cards > .block {
+ margin:0;padding:12px 0;
+ border:0;border-top:1px solid var(--daily-border);border-radius:0;
+ background:transparent;box-shadow:none;
+}
+.daily-card-heading {display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.daily-card-heading h2 {margin:0;}
+.card-reorder {
+ display:grid;place-items:center;flex:none;
+ width:36px;min-height:36px;padding:0;
+ color:var(--soft);background:transparent;border:1px solid var(--daily-border);
+ border-radius:8px;font-size:19px;line-height:1;touch-action:none;cursor:ns-resize;
+}
+.card-reorder:focus-visible {outline:2px solid var(--gold);outline-offset:2px;}
+.daily-cards .omen-line {align-items:center;}
+.daily-cards .omen-line .daily-card-heading h2 {flex:auto;}
+.daily-cards .action-card .actions {margin-top:8px;}
+
+/* 固定の方位表示と、並べ替えできる独立カード。 */
+.daily-frame .daily-pair {padding-bottom:0;}
+.daily-cards {gap:10px;margin:10px 0;}
+.daily-cards > .block {
+ position:relative;margin:0;padding:12px 14px 6px;
+ border:1px solid var(--daily-border,#52616e);border-radius:14px;
+ background:#202b36;box-shadow:none;
+}
+:root[data-theme=light] .daily-cards > .block {background:#f1f2f4;border-color:#a9b7c2;}
+.daily-cards > [hidden] {display:none!important;}
+.daily-cards h2 {margin:0 0 6px;}
+.daily-cards .omen-line {display:flex;align-items:baseline;justify-content:space-between;}
+.daily-cards .omen-line h2 {margin:0;}
+.card-footer {display:flex;justify-content:flex-end;margin-top:3px;}
+.card-reorder {width:40px;min-height:40px;font-size:21px;cursor:grab;}
+.card-dragging {z-index:5;opacity:.9;box-shadow:0 8px 24px #0005!important;pointer-events:none;}
+.daily-cards .drop-before::before,.daily-cards .drop-after::after {
+ content:"";position:absolute;left:0;right:0;height:3px;border-radius:3px;background:var(--gold);pointer-events:none;
+}
+.daily-cards .drop-before::before {top:-7px;}
+.daily-cards .drop-after::after {bottom:-7px;}
+.week-card-list {display:grid;gap:4px;}
+.week-card-row {width:100%;text-align:left;font-size:13px;padding:6px 8px;min-height:40px;}
+.card-caption {font-size:12px;color:var(--soft);margin:3px 0 6px;}
+.sr-only {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+
+/* 全モードの期間見出しに横幅を確保する。 */
+#calendar .monthHead {
+ display:flex;flex-direction:column;align-items:flex-start;gap:2px;
+ margin:0 0 8px;
+}
+#calendar[data-mode] .monthHead h2 {
+ width:max-content;max-width:100%;white-space:nowrap;
+ overflow-x:auto;scrollbar-width:thin;line-height:1.25;
+}
+#calendar .monthHead small {align-self:flex-end;}
+#calendar .monthHead h2:focus-visible {outline:2px solid var(--gold);outline-offset:2px;}
+#calendar .calendar-nav {display:none;}
+
+/* 運勢バッジを従来の文字サイズから2pt拡大。 */
+#calendar[data-mode="month"] .grid .cell .badge {font-size:calc(11px + 2pt);line-height:1.1;}
+#calendar #legend .fortune-filter .badge {font-size:calc(clamp(9px,2.8vw,12px) + 2pt);}
+#calendar .legend {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;}
+#calendar .week-score.badge {font-size:calc(13px + 2pt);justify-self:start;}
+#calendar .hour-level {font-size:calc(11px + 2pt);line-height:1.15;}
+#calendar .hour-quiet .hour-level {font-size:11px;}
+
+/* ☆5は月間の日枠、週間の日枠、時盤の該当枠を金色で強調。 */
+#calendar [data-fortune-five=true] {position:relative;}
+#calendar [data-fortune-five=true]::after {
+ content:"";position:absolute;inset:1px;border-radius:inherit;
+ border:2px solid #f5c77c;pointer-events:none;
+ opacity:.8;animation:day-fortune-glow 2.4s ease-in-out infinite;
+}
+:root[data-theme=light] #calendar [data-fortune-five=true]::after {border-color:#9a6d28;}
+@media(prefers-reduced-motion:reduce) {
+ #calendar [data-fortune-five=true]::after {animation:none;opacity:1;}
+}
+#calendar [data-strong-fortune=true]:not([data-fortune-five=true])::after {
+ animation:none;opacity:.45;
+}
+
+/* 各辺に3ptの内側余白を加える。 */
+.daily-cards > .block {padding:calc(12px + 3pt) calc(14px + 3pt) calc(6px + 3pt);}
+.edit-card-entry {display:block;margin:8px 0 12px auto;font-size:13px;color:var(--soft);}
+.edit-card-entry[hidden],.card-remove[hidden],.card-edit-guide[hidden],#card-restore-area[hidden] {display:none!important;}
+.card-edit-guide {
+ position:fixed;top:8px;left:50%;transform:translateX(-50%);
+ z-index:30;width:min(calc(100% - 20px),448px);max-height:45dvh;overflow:auto;
+ padding:12px 14px;border:1px solid var(--gold);border-radius:14px;
+ background:var(--panel);color:var(--txt);box-shadow:0 6px 24px #0005;
+}
+.card-edit-guide h2 {font-size:18px;margin:0;}
+.card-edit-guide p {font-size:13px;margin:4px 0;}
+.card-edit-actions,.card-restore-list {display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+.card-edit-actions {justify-content:flex-end;}
+.card-restore-list button,.card-edit-actions button {min-height:40px;padding:4px 10px;}
+#card-edit-done {border-color:var(--gold);color:var(--gold);}
+#card-edit-status:empty {display:none;}
+body.card-editing::after {content:"";position:fixed;inset:0;background:#07121c99;z-index:20;}
+body.card-editing .daily-cards {position:relative;z-index:21;}
+body.card-editing .card-reorder {border-color:var(--gold);color:var(--gold);}
+body.card-editing .daily-cards > .block {padding-right:calc(14px + 3pt);}
+body.card-editing .daily-cards h2 {padding-right:30px;}
+.card-remove {
+ position:absolute;top:6px;right:6px;width:36px;min-height:36px;padding:0;
+ border:1px solid var(--line);border-radius:9px;color:var(--soft);background:var(--panel);
+}
+body.card-editing .card-dragging {border-color:var(--gold);box-shadow:0 8px 24px #0008!important;}
+body.card-editing .daily-cards .drop-before::before,
+body.card-editing .daily-cards .drop-after::after {background:var(--gold);}
+body.card-editing .countbox .omen-line {padding-right:36px;}
+body.card-editing .daily-cards {scroll-margin-top:48dvh;}
+.card-edit-guide button:focus-visible,.card-remove:focus-visible {outline:2px solid var(--gold);outline-offset:2px;}

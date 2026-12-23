@@ -1,0 +1,185 @@
+                                                            
+                                            
+export const cardIds = ['action','omen','direction','week']         ;
+                                            
+                                                           
+export function validateCardLayout(v        )            {
+ if(!v||typeof v!=='object')throw Error('カード設定が無効です');
+ const x=v              ;
+ if(!Array.isArray(x.order)||x.order.length!==4||new Set(x.order).size!==4||
+    !x.order.every(id=>cardIds.includes(id))||!Array.isArray(x.hidden)||
+    !x.hidden.every(id=>cardIds.includes(id))||new Set(x.hidden).size!==x.hidden.length)
+  throw Error('カード設定が無効です');
+ return {order:[...x.order],hidden:[...x.hidden]};
+}
+                                                                                                                                                                                   
+                                                
+                                                                                       
+                                                                                 
+                                                                                     
+                                                                                                              
+export const directions             = ['北','北東','東','南東','南','南西','西','北西'];
+export const labels = ['','平穏','末吉','小吉','中吉','大吉'];
+export const stars = ['','一白水星','二黒土星','三碧木星','四緑木星','五黄土星','六白金星','七赤金星','八白土星','九紫火星'];
+const DAY = 86400000;
+export const wrap = (n       )        => ((n-1)%9+9)%9+1;
+export function ordinal(s       )        {
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(s)) throw Error('日付が無効です');
+  const t=Date.parse(s+'T00:00:00Z');
+  if(!Number.isFinite(t)||new Date(t).toISOString().slice(0,10)!==s) throw Error('日付が無効です');
+  return Math.floor(t/DAY);
+}
+export function shift(s       ,n       )        {return new Date((ordinal(s)+n)*DAY).toISOString().slice(0,10);}
+export function jstDate(now     =new Date())        {return new Date(now.getTime()+9*3600000).toISOString().slice(0,10);}
+export function jstMinute(now     =new Date())        {return new Date(now.getTime()+9*3600000).toISOString().slice(0,16);}
+export function yearStar(year       )        {return wrap(11-(year%9));}
+// 節入りの公表時刻（日本標準時、分単位）。月は小寒から順に並ぶ。
+const terms                         = {
+  2026:['01-05T17:23','02-04T05:02','03-05T22:59','04-05T03:40','05-05T20:49','06-06T00:48','07-07T10:57','08-07T20:43','09-07T23:41','10-08T15:29','11-07T18:52','12-07T11:53'],
+  2027:['01-05T23:10','02-04T10:46','03-06T04:40','04-05T09:17','05-06T02:25','06-06T06:26','07-07T16:37','08-08T02:27','09-08T05:28','10-08T21:17','11-08T00:39','12-07T17:38']
+};
+export function birthStar(birth       ,side          ='')        {
+  ordinal(birth);
+  const y=Number(birth.slice(0,4)), md=birth.slice(5);
+  if(y<1900||y>2027) throw Error('対応する生年は1900〜2027年です');
+  const r= y===2025?'02-03':terms[y]?.[1]?.slice(0,5);
+  if(r && md!==r) return yearStar(md<r?y-1:y);
+  if(!r && (md<'02-03'||md>'02-05')) return yearStar(md<'02-03'?y-1:y);
+  if(!side) throw Error('立春前後の出生区分を選んでください');
+  return yearStar(side==='before'?y-1:y);
+}
+export function needsSide(birth       )         {
+  if(!birth) return false;
+  const y=Number(birth.slice(0,4)),md=birth.slice(5);
+  const r=y===2025?'02-03':terms[y]?.[1]?.slice(0,5);
+  return r?md===r:md>='02-03'&&md<='02-05';
+}
+const solstices = [
+ ['2025-06-21',-1],['2025-12-22',1],['2026-06-21',-1],
+ ['2026-12-22',1],['2027-06-21',-1],['2027-12-22',1],['2028-06-21',-1]
+]         ;
+const anchor=ordinal('2026-12-16'); // 甲子日
+function switchDay(s       )        {
+  const d=ordinal(s), mod=((d-anchor)%60+60)%60;
+  return d+(mod<30?-mod:60-mod);
+}
+function dayCycle(date       )                                {
+  const d=ordinal(date);
+  for(let i=0;i<solstices.length-1;i++){
+    const [a,dir]=solstices[i], [b,nextDir]=solstices[i+1];
+    const start=switchDay(a),end=switchDay(b),len=end-start;
+    if(d<start||d>=end)continue;
+    if(len!==180&&len!==240) throw Error('置閏区間を確認できません');
+    const offset=d-start;
+    if(len===240&&offset>=210) return {star:wrap((nextDir===1?1:9)+(d-end)*nextDir),direction:nextDir};
+    return {star:wrap((dir===1?1:9)+offset*dir),direction:dir};
+  }
+  throw Error('日盤の対応範囲外です');
+}
+export function dayStar(date       )        {return dayCycle(date).star;}
+// 子刻は23時開始。暦日の表示は0時に変わるが、時盤の干支は23時に翌日へ進む。
+export function hourStar(date       ,minute       )        {
+  ordinal(date);
+  if(date<'2026-01-01'||date>'2027-12-31'||!/^([01]\d|2[0-3]):[0-5]\d$/.test(minute))throw Error('日時が対応範囲外です');
+  const hour=Number(minute.slice(0,2)), effective=hour===23?shift(date,1):date;
+  const direction=dayCycle(effective).direction;
+  const branch=((ordinal(effective)-anchor)%3+3)%3;
+  const start=direction===1?[1,4,7][branch]:[9,6,3][branch];
+  const slot=Math.floor(((hour+1)%24)/2);
+  return wrap(start+direction*slot);
+}
+export function centersAt(date       ,minute='12:00')          {
+  ordinal(date);
+  if(date<'2026-01-01'||date>'2027-12-31') throw Error('対象日は2026〜2027年です');
+  if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(minute))throw Error('時刻が無効です');
+  const instant=date+'T'+minute, y=Number(date.slice(0,4));
+  let solarYear=y, monthIndex=0, found=false;
+  for(let i=0;i<12;i++) if(instant>=y+'-'+terms[y][i]) {monthIndex=i;found=true;}
+  if(!found){solarYear=y-1;monthIndex=11;}
+  else if(monthIndex===0){solarYear=y-1;}
+  const annual=yearStar(solarYear);
+  const tiger=({1:8,4:8,7:8,2:2,5:2,8:2,3:5,6:5,9:5}                         )[annual];
+  // 月盤の順序は寅月（立春）から丑月（小寒）まで。
+  const index=(monthIndex+11)%12;
+  return [annual,wrap(tiger-index),dayStar(date)];
+}
+// 節入りが時間枠の途中にある場合は、その分で表示を分割する。
+export function hourSegments(date       ,start       ,end       )          {
+  ordinal(date);
+  const list=terms[Number(date.slice(0,4))];
+  if(!list)throw Error('対象日は2026〜2027年です');
+  const cuts=list.filter(t=>t.startsWith(date.slice(5)+'T')).map(t=>{
+    const [h,m]=t.slice(-5).split(':').map(Number);return h*60+m;
+  }).filter(n=>n>start&&n<end);
+  return [start,...cuts,end].map(n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0'));
+}
+const offsets=[-4,3,-2,-1,4,-3,2,1];
+export const board=(center       )         =>offsets.map(n=>wrap(center+n));
+const element=['','水','土','木','木','土','金','金','土','火'];
+const feeds                      ={'木':'火','火':'土','土':'金','金':'水','水':'木'};
+// 本命星から見た五行の関係。五黄は方位の注意条件として扱う。
+export function relation(person       ,star       )          {
+  if(star===5)return '五黄';
+  if(feeds[element[star]]===element[person])return '生気';
+  if(element[person]===element[star])return '比和';
+  if(feeds[element[person]]===element[star])return '退気';
+  return '相剋';
+}
+function boardReasons(honmei       ,b         ,i       ,prefix       )         {
+  const why         =[],op=b[(i+4)%8];
+  if(b[i]===5)why.push(prefix+'盤 五黄殺');
+  if(op===5)why.push(prefix+'盤 暗剣殺');
+  if(b[i]===honmei)why.push(prefix+'盤 本命殺');
+  if(op===honmei)why.push(prefix+'盤 本命的殺');
+  return why;
+}
+function assess(honmei       ,centers         ,date       )        {
+  const boards=centers.map(board), caution                  ={},good               ={};
+  const conditional                      ={},details={}                     ;
+  const prefixes=['年','月','日','時'],last=boards.length-1;
+  const positive=(r         )=>r==='生気'||r==='比和'||r==='退気';
+  for(let i=0;i<8;i++){
+    const d=directions[i],reasons=boards.map((b,j)=>boardReasons(honmei,b,i,prefixes[j]));
+    const relations=boards.map(b=>relation(honmei,b[i])),primary=relations[last];
+    let score=1;
+    if(reasons[last].length)caution[d]=reasons[last];
+    else if(positive(primary)){
+      const context=reasons.slice(0,last).flat();
+      if(context.length)conditional[d]=context;
+      else{
+        const allSupport=relations.slice(0,last).every(positive);
+        score=primary==='生気'?(allSupport?5:4):primary==='比和'?3:2;
+        good[d]=score;
+      }
+    }
+    details[d]={relations,reasons,score};
+  }
+  return {date,honmei,centers,score:Math.max(1,...Object.values(good)            ),
+    good,caution,conditional,details,primary:last===3?'時':'日'};
+}
+export function evaluate(birth       ,side          ,date       ,minute='12:00')        {
+  return assess(birthStar(birth,side),centersAt(date,minute),date);
+}
+export function evaluateHour(birth       ,side          ,date       ,minute       )        {
+  return assess(birthStar(birth,side),[...centersAt(date,minute),hourStar(date,minute)],date);
+}
+export function directionAt(bearing       )           {
+  if(!Number.isFinite(bearing))throw Error('方位角が無効です');
+  const a=((bearing%360)+360)%360;
+  const bounds=[15,75,105,165,195,255,285,345];
+  const i=bounds.findIndex(n=>a<n);
+  return i<0?'北':directions[i];
+}
+export function coordinates(lat       ,lon       )         {
+  return Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180;
+}
+export function bearingDistance(a                        ,b                        )                            {
+  if(!coordinates(a.lat,a.lon)||!coordinates(b.lat,b.lon))throw Error('座標が無効です');
+  const r=Math.PI/180, p=a.lat*r,q=b.lat*r, dl=(b.lon-a.lon)*r,dp=q-p;
+  const h=Math.sin(dp/2)**2+Math.cos(p)*Math.cos(q)*Math.sin(dl/2)**2;
+  const km=6371.0088*2*Math.asin(Math.sqrt(Math.min(1,Math.max(0,h))));
+  if(km<0.001)throw Error('自宅と目的地が近すぎるため方位を判定できません');
+  if(Math.abs(Math.cos(p))<1e-12)throw Error('極点を起点とする方位は判定できません');
+  const bearing=(Math.atan2(Math.sin(dl)*Math.cos(q),Math.cos(p)*Math.sin(q)-Math.sin(p)*Math.cos(q)*Math.cos(dl))/r+360)%360;
+  return {bearing,km};
+}
