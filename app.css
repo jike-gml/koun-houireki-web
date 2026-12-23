@@ -252,11 +252,9 @@ body.card-editing .daily-cards .drop-after::after {background:var(--gold);}
 body.card-editing .countbox .omen-line {padding-right:36px;}
 body.card-editing .daily-cards {scroll-margin-top:48dvh;}
 
-/* 日付の上に「今日」がない場合は、その行も詰める。 */
+/* 日付や表示モードを変えても「今日」ラベルの行を確保する。 */
 #daily.screen {margin-top:4px;}
-#daily-datebar:has(#today-label[hidden]) {grid-template-rows:minmax(44px,auto);}
-#daily-datebar:has(#today-label[hidden]) .today-slot {display:none;}
-#daily-datebar:has(#today-label[hidden]) :is(#date,#prev,#next) {grid-row:1;}
+#daily-datebar .today-slot {display:grid;min-block-size:max(20px,1.3em);}
 .reading-panel #detail > summary {font-size:calc(12px - 1pt);}
 .card-edit-guide button:focus-visible,.card-remove:focus-visible {outline:2px solid var(--gold);outline-offset:2px;}
 
