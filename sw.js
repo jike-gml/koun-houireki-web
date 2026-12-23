@@ -1,4 +1,4 @@
-const CACHE='koun-346100aa754d';
+const CACHE='koun-05695d04c267';
 const FILES=["./app.css","./app.js","./engine.js","./icon-192.png","./icon-512.png","./icon.svg","./index.html","./japan-data.js","./manifest.webmanifest","./map.js","./radar.js"];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(async c=>{for(const f of FILES){const r=await fetch(f,{cache:'reload'});if(!r.ok||r.redirected)throw Error('認証済みの配信が必要です');await c.put(f,r);}}).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('koun-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
