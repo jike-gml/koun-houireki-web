@@ -39,6 +39,18 @@ let date=jstDate(),screen                   ='daily',mode                       
 let hoursStart=date,selectedHour                =null,hourChoice                =null;
 let mapController                                      =null;
 let radarController                                        =null;
+// 操作時だけ再生し、再操作では前の動きを止める。
+const activeMotion=new WeakMap                       ();
+function enterMotion(el            ,direction=0){
+ if(typeof el.animate!=='function'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ activeMotion.get(el)?.cancel();
+ const animation=el.animate([
+  {opacity:.65,transform:'translate3d('+(direction*12)+'px, 4px, 0) scale(.99)'},
+  {opacity:1,transform:'translate3d(0, 0, 0) scale(1)'}
+ ],{duration:270,easing:'cubic-bezier(.22, 1, .36, 1)'});
+ activeMotion.set(el,animation);
+ animation.onfinish=()=>{if(activeMotion.get(el)===animation)activeMotion.delete(el);};
+}
 const min='2026-01-01',max='2027-12-31';
 const inRange=(d       )=>d>=min&&d<=max;
 function result(d       )             {
@@ -142,11 +154,17 @@ function draw(r            ){
  }
 }
 function setScreen(s                   ){
+ const previous=screen;
  screen=s;selected=null;if(s==='calendar'){period=date.slice(0,7);weekStart=date;hoursStart=date;hourChoice=null;}
  render();
+ if(previous!==s)enterMotion($(s),s==='calendar'?1:-1);
 }
 function openDay(d       ){if(!inRange(d))return;selectedHour=null;date=d;setScreen('daily');}
-function changeDay(n       ){const d=shift(date,n);if(inRange(d))openDay(d);}
+function changeDay(n       ){
+ const d=shift(date,n);if(!inRange(d))return;
+ const wasDaily=screen==='daily';openDay(d);
+ if(wasDaily){enterMotion($('daily-datebar'),n);enterMotion($(radar?'reading':'daily-frame'),n);}
+}
 function today(){selectedHour=null;date=jstDate();setScreen('daily');}
 function renderDaily(){
  let r=result(date);
@@ -220,7 +238,11 @@ function renderActions(){
  actionNames.forEach((a,i)=>{
   const b=document.createElement('button');b.textContent=a;b.type='button';
   b.setAttribute('aria-pressed',String(i===actionIndex));
-  b.onclick=()=>{actionIndex=i;Array.from($('actions').children).forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderActionCopy(actionResult);};
+ b.onclick=()=>{
+  if(actionIndex===i)return;
+  actionIndex=i;Array.from($('actions').children).forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  renderActionCopy(actionResult);enterMotion($('action'));
+ };
   $('actions').append(b);
  });renderActionCopy(result(date));
 }
@@ -415,9 +437,11 @@ btn('hour-open').onclick=()=>{
  const c=hourChoice;date=c.date;selectedHour={...c};setScreen('daily');
 };
 function movePeriod(n       ){
+ const previous=mode==='week'?weekStart:period;
  if(mode==='week'){const d=shift(weekStart,n);if(inRange(d)&&d<=shift(max,-6)){weekStart=d;period=d.slice(0,7);}}
  else{const [y,m]=period.split('-').map(Number);const d=new Date(Date.UTC(y,m-1+n,1)).toISOString().slice(0,10);if(inRange(d))period=d.slice(0,7);}
  selected=null;renderCalendar();
+ if(previous!==(mode==='week'?weekStart:period))enterMotion($('calendar-days'),n);
 }
 function render(){
  if(screen!=='calendar')stopHourMotion();
@@ -429,9 +453,13 @@ function render(){
 }
 btn('prev').onclick=()=>changeDay(-1);btn('next').onclick=()=>changeDay(1);
 btn('today').onclick=today;btn('title-today').onclick=today;btn('cal').onclick=()=>setScreen('calendar');
-for(const [id,v] of [['mode-compass',false],['mode-radar',true]]         )btn(id).onclick=()=>{radar=v;render();};
+for(const [id,v] of [['mode-compass',false],['mode-radar',true]]         )btn(id).onclick=()=>{
+ if(radar===v)return;
+ radar=v;render();enterMotion($(v?'radar':'daily-pair'));
+};
 function toggleCompass(){
  const on=$('daily-pair').classList.toggle('expanded');
+ enterMotion($('daily-pair'));
  btn('zoom-compass').textContent=on?'元の表示':'方位図を拡大';
  btn('zoom-compass').setAttribute('aria-pressed',String(on));
  $('compass-home-toggle').setAttribute('aria-pressed',String(on));
@@ -441,7 +469,10 @@ $('compass-home-toggle').onclick=toggleCompass;
 $('compass-home-toggle').onkeydown=e=>{
  if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleCompass();}
 };
-for(const m of ['month','week','hours']         )btn('mode-'+m).onclick=()=>{stopHourMotion();mode=m;selected=null;renderCalendar();};
+for(const m of ['month','week','hours']         )btn('mode-'+m).onclick=()=>{
+ const previous=mode;stopHourMotion();mode=m;selected=null;renderCalendar();
+ if(previous!==m)enterMotion($(m==='hours'?'calendar-hours':'calendar-days'));
+};
 btn('month-open').onclick=()=>{if(selected&&result(selected)?.score!==1)openDay(selected);};
 const swipe=(el            ,fn                 )=>{
  let touch                         =null,ignoreUntil=0;
@@ -490,7 +521,7 @@ for(const id of ['calendar-period','hours-period'])$(id).addEventListener('keydo
  if(mode==='hours')hourMove(n);else movePeriod(n);
 });
 swipe($('hours-period'),hourMove);
-swipe($('daily-datebar'),changeDay);swipe($('calendar-days'),n=>{if(mode==='week'){const d=shift(weekStart,n);if(inRange(d)){weekStart=d;period=d.slice(0,7);renderCalendar();}}else movePeriod(n);});
+swipe($('daily-datebar'),changeDay);swipe($('calendar-days'),movePeriod);
 function panel(name       ){
  $('settings-menu').hidden=!!name;$('settings-back').hidden=!name;
  for(const x of ['theme','birth','home','backup','cards'])$('settings-panel-'+x).hidden=x!==name;
@@ -498,6 +529,7 @@ function panel(name       ){
  if(name==='cards'){const layout=currentLayout();for(const id of cardIds)input('show-'+id).checked=!layout.hidden.includes(id);}
  if(name==='birth'){input('birth-input').value=profile.birth;( $('birth-side')                     ).value=profile.side;birthHint();}
  if(name==='home'){input('home-lat').value=profile.home?String(profile.home.lat):'';input('home-lon').value=profile.home?String(profile.home.lon):'';}
+ if(dlg.open)enterMotion($(name?'settings-panel-'+name:'settings-menu'));
 }
 btn('settings-open').onclick=()=>{panel('');dlg.showModal();};
 btn('settings-close').onclick=()=>dlg.close();btn('settings-back').onclick=()=>panel('');
