@@ -136,7 +136,7 @@
  border-radius:16px;
  background:var(--daily-surface);
 }
-:root[data-theme=light] .daily-frame {--daily-surface:#f1f2f4;--daily-border:#a9b7c2;}
+:root[data-theme=light] .daily-frame {--daily-surface:#fff;--daily-border:#a9b7c2;}
 .daily-frame .summary {margin:2px 0 10px;}
 .daily-frame .daily-pair {padding-bottom:10px;}
 .daily-cards {display:flex;flex-direction:column;}
@@ -251,4 +251,11 @@ body.card-editing .daily-cards .drop-before::before,
 body.card-editing .daily-cards .drop-after::after {background:var(--gold);}
 body.card-editing .countbox .omen-line {padding-right:36px;}
 body.card-editing .daily-cards {scroll-margin-top:48dvh;}
+
+/* 日付の上に「今日」がない場合は、その行も詰める。 */
+#daily.screen {margin-top:4px;}
+#daily-datebar:has(#today-label[hidden]) {grid-template-rows:minmax(44px,auto);}
+#daily-datebar:has(#today-label[hidden]) .today-slot {display:none;}
+#daily-datebar:has(#today-label[hidden]) :is(#date,#prev,#next) {grid-row:1;}
+.reading-panel #detail > summary {font-size:calc(12px - 1pt);}
 .card-edit-guide button:focus-visible,.card-remove:focus-visible {outline:2px solid var(--gold);outline-offset:2px;}
