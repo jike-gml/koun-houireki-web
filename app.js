@@ -124,6 +124,7 @@ function draw(r            ){
  }
  text('radar-stars',r?'☆'+r.score+' '+labels[r.score]:'');
  for(const id of ['wedge','caution-wedge','conditional-wedge','radar-good','radar-caution','radar-conditional'])$(id).setAttribute('d','');
+ $('wedge').setAttribute('data-fortune-glow',String(!!r&&Object.keys(r.good).length>0));
  if(r){
   const paths=(cx       ,cy       ,rad       ,group       )=>directions.map((d,i)=>d in group?wedge(cx,cy,rad,i):'').join(' ');
   $('wedge').setAttribute('d',paths(120,102,120,r.good));
@@ -429,7 +430,17 @@ function render(){
 btn('prev').onclick=()=>changeDay(-1);btn('next').onclick=()=>changeDay(1);
 btn('today').onclick=today;btn('title-today').onclick=today;btn('cal').onclick=()=>setScreen('calendar');
 for(const [id,v] of [['mode-compass',false],['mode-radar',true]]         )btn(id).onclick=()=>{radar=v;render();};
-btn('zoom-compass').onclick=()=>{const on=$('daily-pair').classList.toggle('expanded');btn('zoom-compass').textContent=on?'元の表示':'方位図を拡大';btn('zoom-compass').setAttribute('aria-pressed',String(on));};
+function toggleCompass(){
+ const on=$('daily-pair').classList.toggle('expanded');
+ btn('zoom-compass').textContent=on?'元の表示':'方位図を拡大';
+ btn('zoom-compass').setAttribute('aria-pressed',String(on));
+ $('compass-home-toggle').setAttribute('aria-pressed',String(on));
+}
+btn('zoom-compass').onclick=toggleCompass;
+$('compass-home-toggle').onclick=toggleCompass;
+$('compass-home-toggle').onkeydown=e=>{
+ if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleCompass();}
+};
 for(const m of ['month','week','hours']         )btn('mode-'+m).onclick=()=>{stopHourMotion();mode=m;selected=null;renderCalendar();};
 btn('month-open').onclick=()=>{if(selected&&result(selected)?.score!==1)openDay(selected);};
 const swipe=(el            ,fn                 )=>{
