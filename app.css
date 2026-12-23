@@ -259,3 +259,23 @@ body.card-editing .daily-cards {scroll-margin-top:48dvh;}
 #daily-datebar:has(#today-label[hidden]) :is(#date,#prev,#next) {grid-row:1;}
 .reading-panel #detail > summary {font-size:calc(12px - 1pt);}
 .card-edit-guide button:focus-visible,.card-remove:focus-visible {outline:2px solid var(--gold);outline-offset:2px;}
+
+/* 吉方位の緑を1.5秒で明滅させる。 */
+#daily #wedge[data-fortune-glow=true] {
+ animation:daily-green-pulse 1.5s ease-in-out infinite;
+}
+@keyframes daily-green-pulse {
+ 0%,100% {fill:#388669;stroke:#67aa90;}
+ 50% {fill:#68ae8e;stroke:#9cd4ba;}
+}
+.compass .home-icon {cursor:pointer;outline:none;}
+.compass .home-icon .home-hit {fill:transparent;stroke:none;pointer-events:all;}
+.compass .home-icon:focus-visible .home-hit {stroke:var(--gold);stroke-width:2;}
+@media(prefers-reduced-motion:reduce) {
+ #daily #wedge[data-fortune-glow=true] {animation:none;}
+}
+/* 表示文字の長押し選択を抑え、入力欄の編集は維持する。 */
+html,body,body * {-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
+body :is(input:not([type=checkbox]),textarea,[contenteditable=true]) {
+ -webkit-user-select:text;user-select:text;-webkit-touch-callout:default;
+}
