@@ -1,6 +1,6 @@
 import {initializeRadar} from './radar.js';
 import {initializeMap} from './map.js';
-import {cardIds,validateCardLayout,directions,labels,stars,ordinal,shift,jstDate,needsSide,birthStar,evaluate,evaluateHour,hourSegments,coordinates} from './engine.js';
+import {cardIds,validateCardLayout,directions,labels,stars,ordinal,shift,jstDate,needsSide,birthStar,evaluateDay,evaluateLongOuting,evaluateHour,hourSegments,coordinates} from './engine.js';
                                                                                       
 
 const $=(id       )            =>{const el=document.getElementById(id);if(!el)throw Error('画面要素がありません');return el;};
@@ -37,6 +37,7 @@ matchMedia('(prefers-color-scheme: light)').addEventListener('change',theme);
 let date=jstDate(),screen                   ='daily',mode                       ='month',radar=false,filter=0,selected            =null,period=date.slice(0,7),weekStart=date;
                                                        
 let hoursStart=date,selectedHour                =null,hourChoice                =null;
+let longOutingStart=date;
 let mapController                                      =null;
 let radarController                                        =null;
 // 操作時だけ再生し、再操作では前の動きを止める。
@@ -56,7 +57,7 @@ const min='2026-01-01',max='2027-12-31';
 const inRange=(d       )=>d>=min&&d<=max;
 function result(d       )             {
  if(!profile.birth||!inRange(d))return null;
- try{return evaluate(profile.birth,profile.side,d,'12:00');}catch{return null;}
+ try{return evaluateDay(profile.birth,profile.side,d);}catch{return null;}
 }
 const fmt=(d       )=>{const [y,m,n]=d.split('-').map(Number);return y+'年'+m+'月'+n+'日（'+'日月火水木金土'[new Date(ordinal(d)*86400000).getUTCDay()]+'）';};
 function dateRange(a       ,b       )        {
@@ -119,7 +120,7 @@ function dailyCopy(r       )        {
  return d+'が'+r.primary+'盤の'+relation+'に当たる候補です。'+support+phrases[relation];
 }
 function reasonCopy(r       )        {
- const names=['年','月','日','時'];
+ const names=r.centers.length===1?['日']:['年','月','日','時'];
  const boards=r.centers.map((n,i)=>names[i]+'盤 '+stars[n]).join('／');
  const lines=directions.map(d=>{
   const x=r.details[d],rel=x.relations.map((v,i)=>names[i]+'盤 '+v).join('・');
@@ -177,6 +178,7 @@ function renderDaily(){
   text('main-hour-copy',r?'吉方位：'+list(r.good)+' ／ 条件付き：'+list(r.conditional)+' ／ 注意方位：'+list(r.caution):'生年月日を設定してください。');
  }
  text('date',fmt(date));$('today-label').hidden=date!==jstDate();
+ text('main-method-label',selectedHour?'時盤':'日盤');
  $('daily-rating').hidden=radar;
  const level=$('level');level.className='rating lv'+(r?.score||1);
  if(r){
@@ -488,6 +490,12 @@ const swipe=(el            ,fn                 )=>{
  el.addEventListener('touchcancel',()=>{touch=null;});
  el.addEventListener('click',e=>{if(Date.now()<ignoreUntil){e.preventDefault();e.stopPropagation();}},true);
 };
+swipe($('card-longOuting'),n=>{
+ const next=shift(longOutingStart,n*5);
+ if(next<outingMin){longOutingStart=outingMin;return;}
+ longOutingStart=next>outingMax?shift(outingMax,-4):next;
+ renderLongOuting();enterMotion($('long-outing-grid'),n);
+});
 // 横方向だけ指に追従させ、縦スクロールとピンチ操作を残す。
 let hourTouch                                                       =null;
 hourView.addEventListener('touchstart',e=>{
@@ -585,10 +593,10 @@ btn('settings-register-home').onclick=()=>{dlg.close();mapController?.openHome()
 // 旧版の2枚の表示順を引き継ぎ、追加カードを末尾に置く。
 function currentLayout()            {
  if(profile.cardLayout)return validateCardLayout(profile.cardLayout);
- const order         =profile.cardOrder==='omen-first'?['omen','action','direction','week']:[...cardIds];
+ const order         =profile.cardOrder==='omen-first'?['omen','action','direction','longOuting','week']:[...cardIds];
  return {order,hidden:[]};
 }
-const cardNames                      ={action:'開運行動',omen:'次の吉兆まで',direction:'方位メモ',week:'今週の吉兆'};
+const cardNames                      ={action:'開運行動',omen:'次の吉兆まで',direction:'方位メモ',longOuting:'長期外出方位',week:'今週の吉兆'};
 let editLayout                =null;
 function displayLayout()            {return editLayout??currentLayout();}
 function applyCardOrder(){
@@ -621,6 +629,7 @@ function renderExtraCards(r            ){
  const last=shift(date,6)>max?max:shift(date,6);
  text('week-card-range',dateRange(date,last)+' の☆4以上');
  const rows=$('week-card-list');rows.replaceChildren();
+ renderLongOuting();
  if(!profile.birth){text('week-card-range','生年月日を設定すると表示します。');return;}
  let found=0;
  for(let i=0;i<7;i++){
@@ -632,6 +641,58 @@ function renderExtraCards(r            ){
   b.onclick=()=>openDay(d);rows.append(b);
  }
  if(!found)text('week-card-range','この7日間に☆4以上の候補はありません。');
+}
+const outingMax='2027-12-31';
+const outingMin='2026-01-01';
+function reasonLabel(relation       )        {
+ return ({生気:'生気（後押しが期待される相性）',比和:'比和（同じ性質の相性）',退気:'退気（穏やかな相性）',相剋:'相剋（慎重に見る相性）',五黄:'五黄殺（注意の判定）'}                         )[relation]??relation;
+}
+function renderLongOuting(){
+ const grid=$('long-outing-grid');grid.replaceChildren();
+ if(longOutingStart<outingMin)longOutingStart=outingMin;
+ if(longOutingStart>outingMax)longOutingStart=shift(outingMax,-4);
+ const end=shift(longOutingStart,4)>outingMax?outingMax:shift(longOutingStart,4);
+ text('long-outing-range',dateRange(longOutingStart,end));
+ const details                              =[];
+ for(let i=0;i<5;i++){
+  const d=shift(longOutingStart,i);if(d>outingMax)break;
+  let r            =null;
+  if(profile.birth)try{r=evaluateLongOuting(profile.birth,profile.side,d);}catch{r=null;}
+  const cell=document.createElement('article');cell.className='long-outing-day';
+  const heading=document.createElement('h3');heading.textContent=fmt(d).replace(/^\d{4}年/,'');cell.append(heading);
+  const board=document.createElement('div');board.className='long-outing-board';board.append(mini(r));cell.append(board);
+  const marks=document.createElement('div');marks.className='long-outing-marks';
+  const appendMark=(symbol       ,cls       ,dirs            )=>{
+   if(!dirs.length)return;const line=document.createElement('p');line.className=cls;line.textContent=symbol+' '+dirs.join('・');marks.append(line);
+  };
+  if(r){
+   appendMark('○','outing-good',directions.filter(x=>x in r .good));
+   appendMark('△','outing-mixed',directions.filter(x=>x in r .conditional));
+   appendMark('×','outing-caution',directions.filter(x=>x in r .caution));
+   if(!marks.childElementCount){const neutral=document.createElement('p');neutral.className='outing-neutral';neutral.textContent='—';marks.append(neutral);}
+  }else{
+   const unconfigured=document.createElement('p');unconfigured.className='outing-neutral';unconfigured.textContent=profile.birth?'判定対象外':'生年月日を設定';marks.append(unconfigured);
+  }
+  cell.append(marks);grid.append(cell);
+  if(r)details.push({date:d,result:r});
+ }
+ const evidence=$('long-outing-evidence');evidence.replaceChildren();
+ if(!profile.birth){const p=document.createElement('p');p.textContent='生年月日を設定すると、年盤・月盤・日盤の判定内容を表示します。';evidence.append(p);return;}
+ if(!details.length){const p=document.createElement('p');p.textContent='対象期間の判定データがありません。';evidence.append(p);return;}
+ for(const item of details){
+  const section=document.createElement('section');section.className='outing-evidence-day';
+  const title=document.createElement('h3');title.textContent=fmt(item.date);section.append(title);
+  const r=item.result;
+  for(const d of directions){
+   const x=r.details[d],tags         =[];
+   x.relations.forEach((v,i)=>tags.push(['年盤','月盤','日盤'][i]+'：'+reasonLabel(v)));
+   x.reasons.forEach((entries,i)=>entries.forEach(v=>tags.push(v)));
+   const status=d in r.good?'○ 吉':d in r.conditional?'△ 混在':d in r.caution?'× 注意':'—';
+   const p=document.createElement('p');p.className=d in r.good?'outing-good':d in r.conditional?'outing-mixed':d in r.caution?'outing-caution':'outing-neutral';
+   p.textContent=status+' '+d+'　'+tags.join('／');section.append(p);
+  }
+  evidence.append(section);
+ }
 }
 function refreshEditor(){
  const editing=!!editLayout;
