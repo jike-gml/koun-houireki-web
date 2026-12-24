@@ -690,9 +690,10 @@ function renderLongOuting(){
  }
  const evidence=$('long-outing-evidence');evidence.replaceChildren();
  if(!profile.birth){const p=document.createElement('p');p.textContent='生年月日を設定すると、年盤・月盤・日盤の判定内容を表示します。';evidence.append(p);return;}
- if(!details.length){const p=document.createElement('p');p.textContent='対象期間の判定データがありません。';evidence.append(p);return;}
- for(const [dateInWindow,r] of results){
-  if(dateInWindow===longOutingSelected||!r)continue;
+ const otherDates=[...results].filter(([dateInWindow,r])=>dateInWindow!==longOutingSelected&&r);
+ if(!otherDates.length){const p=document.createElement('p');p.textContent='選択日以外に表示できる判定データがありません。';evidence.append(p);return;}
+ for(const [dateInWindow,r] of otherDates){
+  if(!r)continue;
   const section=document.createElement('section');section.className='outing-evidence-day';
   const title=document.createElement('h3');title.textContent=fmt(dateInWindow);section.append(title);
   for(const d of directions){
@@ -823,7 +824,7 @@ document.addEventListener?.('keydown',e=>{
  const i=controls.indexOf(document.activeElement               );
  e.preventDefault();controls[(i+(e.shiftKey?-1:1)+controls.length)%controls.length].focus();
 });
-applyCardOrder();refreshEditor();theme();render();renderActions();
+applyCardOrder();refreshEditor();theme();renderActions();render();
 setTimeout(()=>document.getElementById('launch-mark')?.remove(),1450);
 if(!profile.birth) {panel('birth');dlg.showModal();}
 setInterval(()=>{if(screen==='daily'&&date===jstDate())renderDaily();},60000);
