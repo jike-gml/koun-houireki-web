@@ -38,6 +38,7 @@ let date=jstDate(),screen                   ='daily',mode                       
                                                        
 let hoursStart=date,selectedHour                =null,hourChoice                =null;
 let longOutingStart=date;
+let longOutingSelected=date;
 let mapController                                      =null;
 let radarController                                        =null;
 // 操作時だけ再生し、再操作では前の動きを止める。
@@ -494,6 +495,7 @@ swipe($('card-longOuting'),n=>{
  const next=shift(longOutingStart,n*5);
  if(next<outingMin){longOutingStart=outingMin;return;}
  longOutingStart=next>outingMax?shift(outingMax,-4):next;
+ longOutingSelected=longOutingStart;
  renderLongOuting();enterMotion($('long-outing-grid'),n);
 });
 // 横方向だけ指に追従させ、縦スクロールとピンチ操作を残す。
@@ -653,36 +655,46 @@ function renderLongOuting(){
  if(longOutingStart>outingMax)longOutingStart=shift(outingMax,-4);
  const end=shift(longOutingStart,4)>outingMax?outingMax:shift(longOutingStart,4);
  text('long-outing-range',dateRange(longOutingStart,end));
- const details                              =[];
+ if(longOutingSelected<longOutingStart||longOutingSelected>end)longOutingSelected=longOutingStart;
+ const results=new Map                    ();
  for(let i=0;i<5;i++){
   const d=shift(longOutingStart,i);if(d>outingMax)break;
   let r            =null;
   if(profile.birth)try{r=evaluateLongOuting(profile.birth,profile.side,d);}catch{r=null;}
-  const cell=document.createElement('article');cell.className='long-outing-day';
-  const heading=document.createElement('h3');heading.textContent=fmt(d).replace(/^\d{4}年/,'');cell.append(heading);
-  const board=document.createElement('div');board.className='long-outing-board';board.append(mini(r));cell.append(board);
-  const marks=document.createElement('div');marks.className='long-outing-marks';
-  const appendMark=(symbol       ,cls       ,dirs            )=>{
-   if(!dirs.length)return;const line=document.createElement('p');line.className=cls;line.textContent=symbol+' '+dirs.join('・');marks.append(line);
-  };
-  if(r){
-   appendMark('○','outing-good',directions.filter(x=>x in r .good));
-   appendMark('△','outing-mixed',directions.filter(x=>x in r .conditional));
-   appendMark('×','outing-caution',directions.filter(x=>x in r .caution));
-   if(!marks.childElementCount){const neutral=document.createElement('p');neutral.className='outing-neutral';neutral.textContent='—';marks.append(neutral);}
-  }else{
-   const unconfigured=document.createElement('p');unconfigured.className='outing-neutral';unconfigured.textContent=profile.birth?'判定対象外':'生年月日を設定';marks.append(unconfigured);
-  }
-  cell.append(marks);grid.append(cell);
-  if(r)details.push({date:d,result:r});
+  results.set(d,r);
+  const cell=document.createElement('button');cell.type='button';cell.className='long-outing-day';
+  cell.setAttribute('aria-pressed',String(d===longOutingSelected));
+  cell.setAttribute('aria-label',fmt(d)+'の八方盤を選択');
+  const heading=document.createElement('span');heading.className='long-outing-day-date';
+  const [,m,day]=d.split('-').map(Number);
+  heading.textContent=m+'/'+day+'日月火水木金土'[new Date(ordinal(d)*86400000).getUTCDay()];cell.append(heading);
+  const board=document.createElement('span');board.className='long-outing-board';board.append(mini(r));cell.append(board);
+  cell.onclick=()=>{longOutingSelected=d;renderLongOuting();};
+  grid.append(cell);
+ }
+ const selectedResult=results.get(longOutingSelected)??null;
+ text('long-outing-selected-date',fmt(longOutingSelected)+' の判定');
+ const selectedInfo=$('long-outing-selected-info');selectedInfo.replaceChildren();
+ const appendSelected=(symbol       ,cls       ,dirs            )=>{
+  const p=document.createElement('p');p.className=cls;
+  p.textContent=dirs.length?symbol+' '+dirs.join('・'):'';
+  if(dirs.length)selectedInfo.append(p);
+ };
+ if(!profile.birth){const p=document.createElement('p');p.className='outing-neutral';p.textContent='生年月日を設定すると判定を表示します。';selectedInfo.append(p);}
+ else if(!selectedResult){const p=document.createElement('p');p.className='outing-neutral';p.textContent='判定対象外の日付です。';selectedInfo.append(p);}
+ else{
+  appendSelected('○','outing-good',directions.filter(x=>x in selectedResult.good));
+  appendSelected('△','outing-mixed',directions.filter(x=>x in selectedResult.conditional));
+  appendSelected('×','outing-caution',directions.filter(x=>x in selectedResult.caution));
+  if(!selectedInfo.childElementCount){const p=document.createElement('p');p.className='outing-neutral';p.textContent='—　該当する方位表示はありません。';selectedInfo.append(p);}
  }
  const evidence=$('long-outing-evidence');evidence.replaceChildren();
  if(!profile.birth){const p=document.createElement('p');p.textContent='生年月日を設定すると、年盤・月盤・日盤の判定内容を表示します。';evidence.append(p);return;}
  if(!details.length){const p=document.createElement('p');p.textContent='対象期間の判定データがありません。';evidence.append(p);return;}
- for(const item of details){
+ for(const [dateInWindow,r] of results){
+  if(dateInWindow===longOutingSelected||!r)continue;
   const section=document.createElement('section');section.className='outing-evidence-day';
-  const title=document.createElement('h3');title.textContent=fmt(item.date);section.append(title);
-  const r=item.result;
+  const title=document.createElement('h3');title.textContent=fmt(dateInWindow);section.append(title);
   for(const d of directions){
    const x=r.details[d],tags         =[];
    x.relations.forEach((v,i)=>tags.push(['年盤','月盤','日盤'][i]+'：'+reasonLabel(v)));
