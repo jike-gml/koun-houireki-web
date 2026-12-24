@@ -305,3 +305,39 @@ body :is(input:not([type=checkbox]),textarea,[contenteditable=true]) {
  from {opacity:.35;transform:translateY(-4px);}
  to {opacity:1;transform:none;}
 }
+
+/* 長期外出方位：5日を横一列に並べ、方向記号そのものを判定色で示す。 */
+.board-method-label {display:block;margin:0 0 3px;color:var(--soft);font-size:12px;line-height:1.2;}
+.long-outing-heading {display:flex;align-items:baseline;gap:7px;}
+.long-outing-heading h2 {margin:0;}
+.long-outing-heading small {font-size:calc(1em - 4pt);color:var(--soft);white-space:nowrap;}
+.long-outing-range {margin:7px 0 8px;color:var(--soft);font-size:13px;font-variant-numeric:tabular-nums;}
+.long-outing-grid {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;touch-action:pan-y;}
+.long-outing-day {min-width:0;padding:3px;border:1px solid var(--line);border-radius:8px;background:var(--surface);}
+.long-outing-day h3 {margin:0;text-align:center;color:var(--txt);font-size:clamp(9px,2.6vw,12px);font-family:var(--sans);font-weight:600;white-space:nowrap;}
+.long-outing-board {display:flex;justify-content:center;margin:0 auto;}
+.long-outing-day .mini-compass {width:min(100%,48px);height:auto;max-height:48px;}
+.long-outing-day .mini-compass text {font-size:9px;}
+.long-outing-marks {margin-top:1px;padding:0 1px;}
+.long-outing-marks p {margin:2px 0;padding:0 3px;font-size:clamp(8px,2.35vw,11px);line-height:1.3;overflow-wrap:anywhere;}
+.outing-good {color:#42a584;}
+.outing-mixed {color:#d6a64f;}
+.outing-caution {color:#d87573;}
+.outing-neutral {color:var(--soft);}
+:root[data-theme=light] .outing-good {color:#18785b;}
+:root[data-theme=light] .outing-mixed {color:#856116;}
+:root[data-theme=light] .outing-caution {color:#a53d3d;}
+.long-outing-details {margin-top:10px;border-top:1px solid var(--line);padding-top:8px;}
+.long-outing-details summary {display:flex;justify-content:space-between;gap:8px;cursor:pointer;color:var(--soft);font-size:13px;list-style:none;}
+.long-outing-details summary::-webkit-details-marker {display:none;}
+.long-outing-details:not([open]) summary span:last-child,.long-outing-details[open] summary span:first-child {display:none;}
+#long-outing-evidence {max-height:42dvh;overflow:auto;overscroll-behavior:contain;}
+.outing-evidence-day {padding:8px 0;border-bottom:1px solid var(--line);}
+.outing-evidence-day h3 {margin:0 0 5px;font-size:14px;}
+.outing-evidence-day p {margin:3px 0;font-size:12px;line-height:1.45;overflow-wrap:anywhere;}
+.long-outing-note {margin:8px 0 0;color:var(--soft);font-size:11px;line-height:1.4;}
+@media(max-width:360px) {
+ .long-outing-day {padding:2px;border-radius:6px;}
+ .long-outing-day .mini-compass {width:min(100%,40px);max-height:40px;}
+ .long-outing-marks p {padding:0 2px;font-size:8px;}
+}
