@@ -199,7 +199,7 @@
 
 /* 運勢バッジを従来の文字サイズから2pt拡大。 */
 #calendar[data-mode="month"] .grid .cell .badge {font-size:calc(11px + 2pt);line-height:1.1;}
-#calendar #legend .fortune-filter .badge {font-size:calc(clamp(9px,2.8vw,12px) + 2pt);}
+#calendar #legend .fortune-filter .badge {font-size:clamp(9px,2.8vw,12px);}
 #calendar .legend {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;}
 #calendar .week-score.badge {font-size:calc(13px + 2pt);justify-self:start;}
 #calendar .hour-level {font-size:calc(11px + 2pt);line-height:1.15;}

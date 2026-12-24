@@ -318,7 +318,7 @@ function renderCalendar(){
  for(const x of ['month','week','hours'])btn('mode-'+x).setAttribute('aria-pressed',String(mode===x));
  if(mode==='hours'){renderHours();fitCalendarHeadings();return;}
  $('grid').hidden=mode==='week';$('week-list').hidden=mode!=='week';
- $('legend').hidden=mode!=='month';$('week-legend').hidden=mode!=='week';$('month-preview').hidden=mode!=='month';
+ $('legend').hidden=mode!=='month';$('month-preview').hidden=mode!=='month';
  for(const x of ['month','week'])btn('mode-'+x).setAttribute('aria-pressed',String(mode===x));
  const grid=$('grid');grid.replaceChildren();
  for(const d of ['月','火','水','木','金','土','日']){const s=document.createElement('span');s.className='dow';s.textContent=d;grid.append(s);}
@@ -349,8 +349,6 @@ function renderCalendar(){
  }
  calendarPreview();
  if(mode==='week'){
-  const weekLegend=$('week-legend');weekLegend.replaceChildren();
-  for(let i=1;i<=5;i++){const badge=document.createElement('span');badge.className='badge lv'+i;badge.textContent='☆'+i+' '+labels[i];weekLegend.append(badge);}
   const start=weekStart;text('calendar-period',dateRange(start,shift(start,6)>max?max:shift(start,6)));
   $('week-list').replaceChildren();
   for(let i=0;i<7;i++){
