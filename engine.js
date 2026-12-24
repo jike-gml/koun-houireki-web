@@ -1,16 +1,18 @@
                                                             
                                             
-export const cardIds = ['action','omen','direction','week']         ;
+export const cardIds = ['action','omen','direction','longOuting','week']         ;
                                             
                                                            
 export function validateCardLayout(v        )            {
  if(!v||typeof v!=='object')throw Error('カード設定が無効です');
  const x=v              ;
- if(!Array.isArray(x.order)||x.order.length!==4||new Set(x.order).size!==4||
+ if(!Array.isArray(x.order)||(x.order.length!==4&&x.order.length!==5)||new Set(x.order).size!==x.order.length||
     !x.order.every(id=>cardIds.includes(id))||!Array.isArray(x.hidden)||
     !x.hidden.every(id=>cardIds.includes(id))||new Set(x.hidden).size!==x.hidden.length)
   throw Error('カード設定が無効です');
- return {order:[...x.order],hidden:[...x.hidden]};
+ const order=[...x.order];
+ for(const id of cardIds)if(!order.includes(id))order.push(id);
+ return {order,hidden:[...x.hidden]};
 }
                                                                                                                                                                                    
                                                 
@@ -133,10 +135,10 @@ function boardReasons(honmei       ,b         ,i       ,prefix       )         {
   if(op===honmei)why.push(prefix+'盤 本命的殺');
   return why;
 }
-function assess(honmei       ,centers         ,date       )        {
+function assess(honmei       ,centers         ,date       ,prefixes=['年','月','日','時'])        {
   const boards=centers.map(board), caution                  ={},good               ={};
   const conditional                      ={},details={}                     ;
-  const prefixes=['年','月','日','時'],last=boards.length-1;
+  const last=boards.length-1;
   const positive=(r         )=>r==='生気'||r==='比和'||r==='退気';
   for(let i=0;i<8;i++){
     const d=directions[i],reasons=boards.map((b,j)=>boardReasons(honmei,b,i,prefixes[j]));
@@ -159,6 +161,33 @@ function assess(honmei       ,centers         ,date       )        {
 }
 export function evaluate(birth       ,side          ,date       ,minute='12:00')        {
   return assess(birthStar(birth,side),centersAt(date,minute),date);
+}
+export function evaluateDay(birth       ,side          ,date       )        {
+  return assess(birthStar(birth,side),[dayStar(date)],date,['日']);
+}
+export function evaluateLongOuting(birth       ,side          ,date       )        {
+  const honmei=birthStar(birth,side),centers=centersAt(date),boards=centers.map(board);
+  const good               ={},caution                  ={},conditional                      ={};
+  const details={}                     ;
+  const prefixes=['年','月','日'];
+  const positive=(r         )=>r==='生気'||r==='比和'||r==='退気';
+  for(let i=0;i<8;i++){
+    const d=directions[i],reasons=boards.map((b,j)=>boardReasons(honmei,b,i,prefixes[j]));
+    const relations=boards.map(b=>relation(honmei,b[i]));
+    const hasCaution=reasons.some(x=>x.length>0),hasGood=relations.some(positive);
+    const dayGood=positive(relations[2])&&reasons[2].length===0;
+    let score=1;
+    if(dayGood&&!hasCaution){
+      score=relations[2]==='生気'?5:relations[2]==='比和'?3:2;
+      good[d]=score;
+    }else if(hasGood&&hasCaution){
+      conditional[d]=reasons.flat();
+    }else if(hasCaution){
+      caution[d]=reasons.flat();
+    }
+    details[d]={relations,reasons,score};
+  }
+  return {date,honmei,centers,score:Math.max(1,...Object.values(good)),good,caution,conditional,details,primary:'日'};
 }
 export function evaluateHour(birth       ,side          ,date       ,minute       )        {
   return assess(birthStar(birth,side),[...centersAt(date,minute),hourStar(date,minute)],date);
