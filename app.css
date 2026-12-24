@@ -343,3 +343,11 @@ body :is(input:not([type=checkbox]),textarea,[contenteditable=true]) {
  .long-outing-day {padding:2px;border-radius:6px;}
  .long-outing-day .mini-compass {width:min(100%,46px);max-height:46px;}
 }
+.season-twelve {margin-top:8px;font-size:.88rem;color:var(--soft)}
+.action-card .action-basis {border:0;line-height:calc(1.6em - 3px)}
+.action-basis .season-twelve {margin:0 0 2px}
+.action-basis small {display:block;line-height:calc(1.6em - 3px)}
+.season-panel {margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.season-panel summary {cursor:pointer;font-size:.9rem}
+.season-label {font-weight:600;margin:6px 0}
+.season-advice {list-style:none;margin:4px 0;padding:0;font-size:.95rem;line-height:calc(1.6em - 3px)}

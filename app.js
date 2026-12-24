@@ -1,3 +1,5 @@
+import {pillars,pillarHint,dailyTenGod} from './pillars.js';
+import {seasonalInfo,twelveAction,seasonalAdvice,purposes,calendarMarkers,markerMeaning,recommendedActionIndex} from './seasonal.js';
 import {initializeRadar} from './radar.js';
 import {initializeMap} from './map.js';
 import {cardIds,validateCardLayout,directions,labels,stars,ordinal,shift,jstDate,needsSide,birthStar,evaluateDay,evaluateLongOuting,evaluateHour,hourSegments,coordinates} from './engine.js';
@@ -14,11 +16,12 @@ function validateProfile(v        )         {
  if(!v||typeof v!=='object')throw Error('形式が無効です');
  const p=v           ;
  if(!['system','light','dark'].includes(p.theme)||!['','before','after'].includes(p.side)||typeof p.birth!=='string')throw Error('設定が無効です');
+ if(p.birthTime!==undefined&&(typeof p.birthTime!=='string'||(p.birthTime!==''&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(p.birthTime))))throw Error('出生時刻が無効です');
  if(p.birth){ordinal(p.birth);birthStar(p.birth,p.side);if(p.birth>jstDate())throw Error('未来の生年月日は設定できません');}
  if(p.cardOrder!==undefined&&!['omen-first','action-first'].includes(p.cardOrder))throw Error('表示順が無効です');
  if(p.cardLayout!==undefined)validateCardLayout(p.cardLayout);
  if(p.home&&(!coordinates(p.home.lat,p.home.lon)))throw Error('自宅座標が無効です');
- return {birth:p.birth,side:p.side,theme:p.theme,...(p.cardLayout?{cardLayout:validateCardLayout(p.cardLayout)}:{}),...(p.cardOrder?{cardOrder:p.cardOrder}:{}),...(p.home?{home:{lat:p.home.lat,lon:p.home.lon}}:{})};
+ return {birth:p.birth,side:p.side,theme:p.theme,...(p.birthTime?{birthTime:p.birthTime}:{}),...(p.cardLayout?{cardLayout:validateCardLayout(p.cardLayout)}:{}),...(p.cardOrder?{cardOrder:p.cardOrder}:{}),...(p.home?{home:{lat:p.home.lat,lon:p.home.lon}}:{})};
 }
 let profile        ={...defaults};
 try{const saved=localStorage.getItem(key);if(saved)profile=validateProfile(JSON.parse(saved));}catch{}
@@ -106,7 +109,7 @@ function ways(container            ,r            ){
  if(caution!=='なし'){const c=document.createElement('span');c.className='warn';c.textContent='△ 注意：'+caution;container.append(c);}
 }
 function bestDirection(r       )                {
- return directions.find(d=>r.good[d]===r.score&&r.score>1)||null;
+ return directions.filter(d=>d in r.good).sort((a,b)=>(r.good[b]||0)-(r.good[a]||0))[0]||null;
 }
 function dailyCopy(r       )        {
  const d=bestDirection(r);
@@ -117,7 +120,7 @@ function dailyCopy(r       )        {
  }
  const detail=r.details[d],last=detail.relations.length-1,relation=detail.relations[last];
  const phrases                      ={生気:'進めたいことの準備を一つ整える目安に。',比和:'予定の組み立てや確認を丁寧に進める目安に。',退気:'無理のない範囲で、必要なことを一つずつ整理する目安に。'};
- const support=r.score===5?'ほかの盤でも好相性が重なっています。':'';
+ const support=r.score===5?'日盤の総合評価は上位です。':'';
  return d+'が'+r.primary+'盤の'+relation+'に当たる候補です。'+support+phrases[relation];
 }
 function reasonCopy(r       )        {
@@ -188,6 +191,8 @@ function renderDaily(){
   word.className='rating-word';word.textContent=labels[r.score];word.setAttribute('aria-hidden','true');
   level.replaceChildren(starsEl,word);level.setAttribute('role','img');level.setAttribute('aria-label','金運 星'+r.score+'つ、'+labels[r.score]);
  }else{level.textContent='生年月日を設定してください';level.removeAttribute('role');level.removeAttribute('aria-label');}
+ const markers=calendarMarkers(date);
+ text('daily-markers',markers.join(' ・ '));$('daily-markers').hidden=!markers.length;
  btn('prev').disabled=date<=min;btn('next').disabled=date>=max;
  draw(r);
  text('reading',!r?(inRange(date)?'設定から生年月日を登録すると、日別の方位を確認できます。':'対応期間は2026〜2027年です。'):
@@ -202,7 +207,8 @@ function renderDaily(){
  for(const [id,on] of [['mode-compass',!radar],['mode-radar',radar]]         )btn(id).setAttribute('aria-pressed',String(on));
 }
 let actionIndex=0,actionResult            =null;
-const actionNames=['稼ぐ','貯める','使う'];
+const actionNames=['稼ぐ','貯める','使う','くじ'];
+let actionDate='';
 // 同じ評価でも目的と日付に応じて行動の候補を選ぶ。
 const actionCopies=[
  [
@@ -234,8 +240,49 @@ const actionCopies=[
 function renderActionCopy(r            ){
  actionResult=r;
  text('action-title','開運行動');
- const variants=r?actionCopies[r.score-1][actionIndex]:null;
- text('action',variants?variants[(ordinal(date)+(selectedHour?Number(selectedHour.minute.slice(0,2)):0))%variants.length]:'生年月日を設定すると、運勢に合わせた行動を表示します。');
+ const season=seasonalInfo(date,selectedHour?.minute??'12:00');
+ const recommended=season?recommendedActionIndex(season.直):1;
+ if(actionDate!==date){
+  actionDate=date;actionIndex=recommended;
+  Array.from($('actions').children).forEach((x,i)=>x.setAttribute('aria-pressed',String(i===actionIndex)));
+ }
+ text('action-recommend-label','今日のおすすめ｜'+actionNames[recommended]);
+ text('action-recommend',season?twelveAction(season.直,recommended)+'。':'予定と予算を確認しましょう。');
+ text('twelve-label',season?'十二直・'+season.直+'を行動例の参考にしています。':'対象期間外です。');
+ text('season-label',season?'二十四節気・'+season.name:'対象期間外です。');
+ const advice=$('season-advice');advice.replaceChildren();
+ if(season)purposes.forEach((purpose,i)=>{
+  const item=document.createElement('li');item.textContent='・'+purpose+'：'+seasonalAdvice(season.name,i);advice.append(item);
+ });
+ renderPillars();
+ if(actionIndex===3){
+  const good=r?directions.filter(d=>d in r.good):[];
+  const caution=r?directions.filter(d=>d in r.caution):[];
+  text('action',!r?'生年月日を設定すると方位を表示します。':
+   (good.length?'吉方位：'+good.join('・')+'。売り場などの方角を確認する目安にできます。':'吉方位の候補はありません。')+
+   (caution.length?' 注意：'+caution.join('・')+'。':'')+'購入する場合は娯楽予算内で。');
+ }else{
+  const variants=r?actionCopies[r.score-1][actionIndex]:null;
+  text('action',variants?variants[(ordinal(date)+(selectedHour?Number(selectedHour.minute.slice(0,2)):0))%variants.length]:
+   season?twelveAction(season.直,actionIndex)+'。':'生年月日を設定すると、運勢に合わせた行動を表示します。');
+ }
+}
+let pillarPurpose=0;
+function renderPillars(){
+ const p=pillars(profile.birth,profile.birthTime??'',profile.side);
+ text('pillar-chart',p?'年柱 '+p.year+' ／ 月柱 '+p.month+' ／ 日柱 '+p.day+' ／ 時柱 '+p.hour:'生年月日を設定してください。');
+ text('pillar-note',p?p.note:'');
+ text('pillar-today',p?'対象日との関係 '+dailyTenGod(profile.birth,date,profile.birthTime??''):'');
+ text('pillar-hint',p?pillarHint(p.element,pillarPurpose):'');
+}
+function renderPillarActions(){
+ $('pillar-actions').replaceChildren();
+ ['稼ぐ','貯める','使う'].forEach((name,i)=>{
+  const b=document.createElement('button');b.type='button';b.textContent=name;
+  b.setAttribute('aria-pressed',String(i===pillarPurpose));
+  b.onclick=()=>{pillarPurpose=i;Array.from($('pillar-actions').children).forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderPillars();};
+  $('pillar-actions').append(b);
+ });
 }
 function renderActions(){
  $('actions').replaceChildren();
@@ -253,12 +300,12 @@ function renderActions(){
 function calendarPreview(){
  const r=selected?result(selected):null;
  $('month-empty').hidden=!!selected;$('month-open').hidden=!selected;
- btn('month-open').disabled=!!r&&r.score===1;
+ btn('month-open').disabled=!!r&&Object.keys(r.good).length===0;
  if(!selected)return;
  text('month-info-date',fmt(selected));text('month-info-rating',r?'☆'+r.score+' '+labels[r.score]:'未設定');
  $('month-info-rating').className='fortune-score lv'+(r?.score||1);
  ways($('month-info-ways'),r);
- text('month-info-copy',r?dailyCopy(r):'生年月日を設定してください。');
+ text('month-info-copy',(r?dailyCopy(r):'生年月日を設定してください。')+(calendarMarkers(selected).length?'　暦注：'+calendarMarkers(selected).map(n=>n+'（'+markerMeaning(n)+'）').join('・'):''));
  $('month-mini-compass').replaceChildren(...(r?[mini(r)]:[]));
 }
 function renderCalendar(){
@@ -285,10 +332,13 @@ function renderCalendar(){
   b.dataset.fortuneFive=String(match&&r?.score===5);
   b.setAttribute('aria-pressed',String(selected===d));if(d===jstDate())b.setAttribute('aria-current','date');
   const day=document.createElement('span');day.className='cell-date';day.textContent=(i+1)+'日';b.append(day);
-  const mark=document.createElement('span');mark.className='badge lv'+(r?.score||1);mark.textContent=r?(r.score===1?'ー':'☆'+r.score):'—';if(r?.score===1)mark.setAttribute('aria-label','星1 平穏、吉方位なし');
-  const dir=document.createElement('span');dir.className='dir';dir.textContent=r&&r.score>1?(directions.find(d=>d in r.good)||''):'';
+  const hasGood=!!r&&Object.keys(r.good).length>0;
+  const mark=document.createElement('span');mark.className='badge lv'+(r?.score||1);mark.textContent=r?(r.score===1&&!hasGood?'ー':'☆'+r.score):'—';if(r?.score===1&&!hasGood)mark.setAttribute('aria-label','星1 平穏、吉方位なし');
+  const dir=document.createElement('span');dir.className='dir';dir.textContent=r&&hasGood?(directions.find(d=>d in r.good)||''):'';
   if(!match){mark.style.visibility='hidden';dir.style.visibility='hidden';}
-  b.append(mark,dir);b.disabled=!match;b.onclick=()=>{selected=d;renderCalendar();};grid.append(b);
+  const tags=calendarMarkers(d);
+  if(tags.length&&match){const tag=document.createElement('span');tag.className='calendar-marker';tag.textContent='吉日'+tags.length;b.append(mark,dir,tag);b.setAttribute('aria-label',fmt(d)+' 吉日'+tags.length+'：'+tags.join('・'));}
+  if(!tags.length||!match)b.append(mark,dir);b.disabled=!match;b.onclick=()=>{selected=d;renderCalendar();};grid.append(b);
  }
  const legend=$('legend');legend.replaceChildren();
  for(let i=0;i<=5;i++){
@@ -318,7 +368,7 @@ function renderCalendar(){
    info.className='week-info';score.className='week-score badge lv'+(r?.score||1);
    score.textContent=r?'★'.repeat(r.score)+' '+labels[r.score]:'未設定';
    directionsEl.className='cal-day-ways';ways(directionsEl,r);
-   reading.className='week-copy';reading.textContent=r?dailyCopy(r):'生年月日を設定してください。';
+   reading.className='week-copy';reading.textContent=(r?dailyCopy(r):'生年月日を設定してください。')+(calendarMarkers(d).length?'　暦注：'+calendarMarkers(d).map(n=>n+'（'+markerMeaning(n)+'）').join('・'):'');
    link.className='week-link';link.textContent='大きく表示 〉';info.append(score,directionsEl,reading,link);b.append(left,info);
    b.onclick=()=>openDay(d);$('week-list').append(b);
   }
@@ -477,7 +527,7 @@ for(const m of ['month','week','hours']         )btn('mode-'+m).onclick=()=>{
  const previous=mode;stopHourMotion();mode=m;selected=null;renderCalendar();
  if(previous!==m)enterMotion($(m==='hours'?'calendar-hours':'calendar-days'));
 };
-btn('month-open').onclick=()=>{if(selected&&result(selected)?.score!==1)openDay(selected);};
+btn('month-open').onclick=()=>{const r=selected?result(selected):null;if(selected&&r&&Object.keys(r.good).length)openDay(selected);};
 const swipe=(el            ,fn                 )=>{
  let touch                         =null,ignoreUntil=0;
  el.addEventListener('touchstart',e=>{
@@ -538,7 +588,7 @@ function panel(name       ){
  for(const x of ['theme','birth','home','backup','cards'])$('settings-panel-'+x).hidden=x!==name;
  text('settings-title',name?({cards:'カードの表示',theme:'外観',birth:'生年月日',home:'自宅の位置',backup:'バックアップ・復元'}                         )[name]:'設定');
  if(name==='cards'){const layout=currentLayout();for(const id of cardIds)input('show-'+id).checked=!layout.hidden.includes(id);}
- if(name==='birth'){input('birth-input').value=profile.birth;( $('birth-side')                     ).value=profile.side;birthHint();}
+ if(name==='birth'){input('birth-time').value=profile.birthTime??'';input('birth-input').value=profile.birth;( $('birth-side')                     ).value=profile.side;birthHint();}
  if(name==='home'){input('home-lat').value=profile.home?String(profile.home.lat):'';input('home-lon').value=profile.home?String(profile.home.lon):'';}
  if(dlg.open)enterMotion($(name?'settings-panel-'+name:'settings-menu'));
 }
@@ -555,7 +605,7 @@ input('birth-input').oninput=birthHint;
 btn('birth-save').onclick=()=>{
  try{const birth=input('birth-input').value;if(!birth)throw Error('生年月日を入力してください');
   const side=needsSide(birth)?($('birth-side')                     ).value             :'';
-  save({...profile,birth,side});text('birth-status','保存しました');dlg.close();
+  save({...profile,birth,side,birthTime:input('birth-time').value});text('birth-status','保存しました');dlg.close();
  }catch(e){text('birth-status',String(e));}
 };
 function readPoint(prefix       )                        {
@@ -595,10 +645,10 @@ btn('settings-register-home').onclick=()=>{dlg.close();mapController?.openHome()
 // 旧版の2枚の表示順を引き継ぎ、追加カードを末尾に置く。
 function currentLayout()            {
  if(profile.cardLayout)return validateCardLayout(profile.cardLayout);
- const order         =profile.cardOrder==='omen-first'?['omen','action','direction','longOuting','week']:[...cardIds];
- return {order,hidden:[]};
+ const order         =profile.cardOrder==='omen-first'?['omen','action','direction','longOuting','week','pillars']:[...cardIds];
+ return {order,hidden:['action','pillars']};
 }
-const cardNames                      ={action:'開運行動',omen:'次の吉兆まで',direction:'方位メモ',longOuting:'長期外出方位',week:'今週の吉兆'};
+const cardNames                      ={action:'開運行動',omen:'次の吉兆まで',direction:'方位メモ',longOuting:'長期外出方位',week:'今週の吉兆',pillars:'四柱推命・金運'};
 let editLayout                =null;
 function displayLayout()            {return editLayout??currentLayout();}
 function applyCardOrder(){
@@ -824,7 +874,7 @@ document.addEventListener?.('keydown',e=>{
  const i=controls.indexOf(document.activeElement               );
  e.preventDefault();controls[(i+(e.shiftKey?-1:1)+controls.length)%controls.length].focus();
 });
-applyCardOrder();refreshEditor();theme();renderActions();render();
+applyCardOrder();refreshEditor();theme();renderPillarActions();renderActions();render();
 setTimeout(()=>document.getElementById('launch-mark')?.remove(),1450);
 if(!profile.birth) {panel('birth');dlg.showModal();}
 setInterval(()=>{if(screen==='daily'&&date===jstDate())renderDaily();},60000);

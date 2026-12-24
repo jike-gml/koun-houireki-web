@@ -1,12 +1,12 @@
                                                             
                                             
-export const cardIds = ['action','omen','direction','longOuting','week']         ;
+export const cardIds = ['action','omen','direction','longOuting','week','pillars']         ;
                                             
                                                            
 export function validateCardLayout(v        )            {
  if(!v||typeof v!=='object')throw Error('カード設定が無効です');
  const x=v              ;
- if(!Array.isArray(x.order)||(x.order.length!==4&&x.order.length!==5)||new Set(x.order).size!==x.order.length||
+ if(!Array.isArray(x.order)||(x.order.length<4||x.order.length>cardIds.length)||new Set(x.order).size!==x.order.length||
     !x.order.every(id=>cardIds.includes(id))||!Array.isArray(x.hidden)||
     !x.hidden.every(id=>cardIds.includes(id))||new Set(x.hidden).size!==x.hidden.length)
   throw Error('カード設定が無効です');
@@ -14,7 +14,7 @@ export function validateCardLayout(v        )            {
  for(const id of cardIds)if(!order.includes(id))order.push(id);
  return {order,hidden:[...x.hidden]};
 }
-                                                                                                                                                                                   
+                                                                                                                                                                                                      
                                                 
                                                                                        
                                                                                  
@@ -135,6 +135,27 @@ function boardReasons(honmei       ,b         ,i       ,prefix       )         {
   if(op===honmei)why.push(prefix+'盤 本命的殺');
   return why;
 }
+                                                                       
+function dayMetrics(honmei       ,dayCenter       )            {
+  const b=board(dayCenter);let points=0,caution=0,life=0,good=0;
+  for(let i=0;i<8;i++){
+    const reasons=boardReasons(honmei,b,i,'日');
+    const rel=relation(honmei,b[i]);
+    if(reasons.length){points--;caution++;}
+    else if(rel==='生気'){points+=3;life++;good++;}
+    else if(rel==='比和'){points+=2;good++;}
+    else if(rel==='退気'){points++;good++;}
+  }
+  return {points,caution,life,good};
+}
+function dayFortuneScore(honmei       ,dayCenter       )        {
+  const metrics=Array.from({length:9},(_,i)=>dayMetrics(honmei,i+1));
+  const compare=(a           ,b           )=>a.points-b.points||b.caution-a.caution||a.life-b.life||a.good-b.good;
+  const groups=[...new Map(metrics.map(x=>[`${x.points}|${x.caution}|${x.life}|${x.good}`,x])).values()].sort(compare);
+  const target=metrics[dayCenter-1];
+  const rank=groups.findIndex(x=>x.points===target.points&&x.caution===target.caution&&x.life===target.life&&x.good===target.good);
+  return groups.length===1?3:1+Math.round(4*rank/(groups.length-1));
+}
 function assess(honmei       ,centers         ,date       ,prefixes=['年','月','日','時'])        {
   const boards=centers.map(board), caution                  ={},good               ={};
   const conditional                      ={},details={}                     ;
@@ -156,7 +177,8 @@ function assess(honmei       ,centers         ,date       ,prefixes=['年','月'
     }
     details[d]={relations,reasons,score};
   }
-  return {date,honmei,centers,score:Math.max(1,...Object.values(good)            ),
+  const score=centers.length===1||last===2?dayFortuneScore(honmei,centers[centers.length===1?0:2]):Math.max(1,...Object.values(good)            );
+  return {date,honmei,centers,score,
     good,caution,conditional,details,primary:last===3?'時':'日'};
 }
 export function evaluate(birth       ,side          ,date       ,minute='12:00')        {
