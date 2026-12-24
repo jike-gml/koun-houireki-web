@@ -610,14 +610,14 @@ for(const id of cardIds)input('show-'+id).onchange=()=>{
  else input('show-'+id).checked=!show;
 };
 function renderExtraCards(r            ){
- text('direction-title',date===jstDate()?'今日の方位メモ':'選択日の方位メモ');
+ text('direction-title','方位メモ');
  const good=r?list(r.good):'なし',conditional=r?list(r.conditional):'なし',caution=r?list(r.caution):'なし';
  const notes         =[];
  if(good!=='なし')notes.push('吉方位の候補は'+good+'です。自宅を起点に方位を確認しましょう。');
  if(conditional!=='なし')notes.push(conditional+'は条件付きです。年盤・月盤も確認してください。');
  if(caution!=='なし')notes.push('注意方位は'+caution+'です。予定や移動経路に無理がないか確認しましょう。');
  if(r&&!notes.length)notes.push('吉方位の候補はありません。予定の整理を優先する目安です。');
- text('direction-memo',r?notes.join(' '):'生年月日を設定すると方位のメモを表示します。');
+ text('direction-memo',fmt(date)+'の方位です。 '+(r?notes.join(' '):'生年月日を設定すると方位の目安を表示します。'));
  const last=shift(date,6)>max?max:shift(date,6);
  text('week-card-range',dateRange(date,last)+' の☆4以上');
  const rows=$('week-card-list');rows.replaceChildren();
