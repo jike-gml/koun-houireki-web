@@ -343,7 +343,7 @@ body.card-editing .card-reorder {border:1px solid var(--gold);place-items:center
 #daily-datebar .today-slot {
  grid-area:1 / 1 / 2 / -1;place-items:center;block-size:auto;min-block-size:0;
 }
-#daily-datebar .today-slot :is(.today-tag,.today-date) {margin-block:2.5pt;}
+#daily-datebar .today-slot :is(.today-tag,.today-date) {margin-block:2.5pt;position:relative;top:3pt;}
 #daily-datebar .arrow svg {
  display:block;width:calc(var(--daily-date-size) * .8);height:calc(var(--daily-date-size) * .8);
  fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;
