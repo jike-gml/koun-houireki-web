@@ -9,7 +9,6 @@ export function createDayTransition(stage            ,deck            ,date     
      matchMedia('(prefers-reduced-motion: reduce)').matches)return null;
   const rect=stage.getBoundingClientRect();
   const viewport=stage.ownerDocument?.documentElement.clientWidth||globalThis.innerWidth||rect.right;
-  const leftGutter=Math.max(0,rect.left),rightGutter=Math.max(0,viewport-rect.right);
   const offset=direction>0?viewport-rect.left:-rect.right;
   const back=deck.cloneNode(true)               ;
   // SVG の参照先も複製し、表示中の方位盤と ID が衝突しないようにする。
@@ -31,8 +30,6 @@ export function createDayTransition(stage            ,deck            ,date     
   const dateParent=date.parentElement;
   update();
   stage.append(back);dateParent.append(oldDate);
-  stage.style.setProperty('--slide-left-gutter',leftGutter+'px');
-  stage.style.setProperty('--slide-right-gutter',rightGutter+'px');
   stage.dataset.transitioning='true';
   const animations            =[];
   let done=false,keep=!interactive,frame=0,progress=0,settling=false;
@@ -41,7 +38,6 @@ export function createDayTransition(stage            ,deck            ,date     
    if(frame)cancelAnimationFrame(frame);
    for(const a of animations){a.onfinish=null;a.oncancel=null;a.cancel();}
    back.remove();oldDate.remove();delete stage.dataset.transitioning;
-   stage.style.removeProperty('--slide-left-gutter');stage.style.removeProperty('--slide-right-gutter');
    if(stop===cleanup)stop=null;
    if(!keep)restore?.();
   };
