@@ -341,6 +341,11 @@ body.card-editing .card-reorder {border:1px solid var(--gold);place-items:center
 /* 今日ラベルの上下に6pxずつ確保し、日付変更時も行高を保つ。 */
 #daily-datebar {grid-template-rows:30px minmax(44px,auto);}
 #daily-datebar .today-slot .today-tag {margin-block:6px;}
+#daily-datebar .today-slot {grid-area:1 / 1 / 2 / -1;place-items:center;}
+#daily-datebar .today-date {
+ font-family:var(--koun-gothic);font-size:calc(var(--daily-date-size) - 10pt);
+ line-height:1.25;white-space:nowrap;color:var(--soft);font-variant-numeric:tabular-nums;
+}
 
 /* 星と運勢名の直下に、プレート内側の左右余白を残して線を引く。 */
 #daily-rating #level {

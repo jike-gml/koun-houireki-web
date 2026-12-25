@@ -182,7 +182,9 @@ function renderDaily(){
   text('main-hour-rating',r?'★'.repeat(r.score)+' '+labels[r.score]:'未設定');
   text('main-hour-copy',r?'吉方位：'+list(r.good)+' ／ 条件付き：'+list(r.conditional)+' ／ 注意方位：'+list(r.caution):'生年月日を設定してください。');
  }
- text('date',fmt(date));$('today-label').hidden=date!==jstDate();
+ const actualToday=jstDate(),isToday=date===actualToday,stamp=$('today-label');
+ text('date',fmt(date));stamp.hidden=false;stamp.className=isToday?'today-tag':'today-date';
+ stamp.textContent=isToday?'今日':'今日：'+fmt(actualToday);
  text('main-method-label',selectedHour?'時盤':'日盤');
  $('daily-rating').hidden=radar;
  const level=$('level');level.className='rating lv'+(r?.score||1);
