@@ -30,7 +30,10 @@ export function initializeMap(getHome                    ,setHome               
  const view=el('map-viewport'),tiles=el('map-tiles'),overlay=el('map-overlay'),status=el('map-status');
  const ns='http://www.w3.org/2000/svg';
  const svg=(tag       ,attrs                      )=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n;};
- let visible=false,editing=false,consent=false,layer                     ='pale',zoom=12;
+ const consentKey='koun-houireki-map-consent-v1';
+ let storedConsent=false;
+ try{storedConsent=localStorage.getItem(consentKey)==='yes';}catch{}
+ let visible=false,editing=false,consent=storedConsent,layer                     ='pale',zoom=12;
  let center      ={lat:35.68,lon:139.76},destination           =null,candidate           =null;
  let selecting=false;
  const layerPopup=el('map-layer-popup'),layerMenu=button('map-layer-menu');
@@ -216,7 +219,18 @@ export function initializeMap(getHome                    ,setHome               
   if(!lat||!lon||!coordinates(Number(lat),Number(lon))||Math.abs(Number(lat))>limit){el('home-gps-status').textContent='緯度・経度を確認してください。';return;}
   candidate={lat:Number(lat),lon:Number(lon)};center=candidate;button('home-confirm').disabled=false;draw();
  };
- button('map-start').onclick=()=>{consent=true;display();};
+ button('map-start').onclick=()=>{
+  consent=true;
+  try{localStorage.setItem(consentKey,'yes');}
+  catch{status.textContent='同意を端末に保存できませんでした。この画面では地図を表示できます。';}
+  display();
+ };
+ button('map-consent-reset').onclick=()=>{
+  let removed=true;
+  try{localStorage.removeItem(consentKey);}catch{removed=false;}
+  consent=false;destination=null;selecting=false;currentPoint=null;closeLayers();clearTiles();
+  status.textContent=removed?'地図の通信同意を解除しました。':'この画面の通信同意を解除しました。保存済みの同意はブラウザの保存設定を確認してください。';display();
+ };
  for(const l of ['pale','std','photo']         )button('layer-'+l).onclick=()=>{layer=l;clearTiles();draw();closeLayers(true);};
  button('map-plus').onclick=()=>{zoom=clamp(Math.round(zoom)+1,5,18);draw();};
  button('map-minus').onclick=()=>{zoom=clamp(Math.round(zoom)-1,5,18);draw();};

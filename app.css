@@ -490,3 +490,11 @@ body.card-editing .card-reorder {border:1px solid var(--gold);place-items:center
  background:linear-gradient(to bottom,#fafafa,#e1e4e9);color:#735622;
 }
 .launch-logo {width:44px;height:44px;}
+
+.storage-notice {
+ margin:8px 0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;
+ color:var(--txt);background:var(--panel);font-size:13px;line-height:1.5;
+}
+
+.map-consent-reset {font-size:11px;min-height:32px;padding:3px 6px;color:var(--soft);}
+#home-dialog .map-consent-reset {display:none!important;}

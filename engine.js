@@ -18,6 +18,35 @@ export function validateCardLayout(v        )            {
  return {order,hidden:x.hidden.filter(id=>cardIds.includes(id))};
 }
                                                                                                                                                                                    
+// 保存項目を個別に検証し、無関係な設定の破損でホームを失わないようにする。
+export function restoreProfile(value        ,today       )                                    {
+ if(!value||typeof value!=='object'||Array.isArray(value))throw Error('設定形式が無効です');
+ const p=value                    ;
+ const profile        ={birth:'',side:'',theme:'system'};
+ let repaired=false;
+ if(p.theme==='system'||p.theme==='light'||p.theme==='dark')profile.theme=p.theme;
+ else repaired=true;
+ if(p.side===''||p.side==='before'||p.side==='after')profile.side=p.side;
+ else repaired=true;
+ if(typeof p.birth==='string'){
+  try{
+   if(p.birth){ordinal(p.birth);birthStar(p.birth,profile.side);if(p.birth>today)throw Error();}
+   profile.birth=p.birth;
+  }catch{repaired=true;profile.side='';}
+ }else{repaired=true;profile.side='';}
+ if(p.home!==undefined){
+  if(p.home&&coordinates(p.home.lat,p.home.lon))profile.home={lat:p.home.lat,lon:p.home.lon};
+  else repaired=true;
+ }
+ if(p.cardOrder!==undefined){
+  if(p.cardOrder==='omen-first'||p.cardOrder==='action-first')profile.cardOrder=p.cardOrder;
+  else repaired=true;
+ }
+ if(p.cardLayout!==undefined){
+  try{profile.cardLayout=validateCardLayout(p.cardLayout);}catch{repaired=true;}
+ }
+ return {profile,repaired};
+}
                                                 
                                                                                        
                                                                                  

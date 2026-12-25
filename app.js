@@ -1,7 +1,7 @@
 import {seasonalInfo,twelveAction,seasonalAdvice,purposes,calendarMarkers,markerMeaning,recommendedActionIndex} from './seasonal.js';
 import {initializeRadar} from './radar.js';
 import {initializeMap} from './map.js';
-import {cardIds,validateCardLayout,directions,labels,stars,ordinal,parseBirthInput,shift,jstDate,needsSide,birthStar,evaluateDay,evaluateLongOuting,evaluateHour,hourSegments,coordinates} from './engine.js';
+import {cardIds,validateCardLayout,restoreProfile,directions,labels,stars,ordinal,parseBirthInput,shift,jstDate,needsSide,birthStar,evaluateDay,evaluateLongOuting,evaluateHour,hourSegments,coordinates} from './engine.js';
                                                                                       
 
 const $=(id       )            =>{const el=document.getElementById(id);if(!el)throw Error('画面要素がありません');return el;};
@@ -22,18 +22,38 @@ function validateProfile(v        )         {
  return {birth:p.birth,side:p.side,theme:p.theme,...(p.cardLayout?{cardLayout:validateCardLayout(p.cardLayout)}:{}),...(p.cardOrder?{cardOrder:p.cardOrder}:{}),...(p.home?{home:{lat:p.home.lat,lon:p.home.lon}}:{})};
 }
 let profile        ={...defaults};
-try{const saved=localStorage.getItem(key);if(saved){profile=validateProfile(JSON.parse(saved));
- // 旧設定から出生時刻と四柱推命のカード設定を除去する。
- if(JSON.stringify(profile)!==saved)localStorage.setItem(key,JSON.stringify(profile));
-}}catch{}
+const storageNotice=$('storage-notice');
+function storageMessage(message       ){
+ storageNotice.textContent=message;storageNotice.hidden=!message;
+}
+try{
+ const saved=localStorage.getItem(key);
+ if(saved){
+  const restored=restoreProfile(JSON.parse(saved),jstDate());
+  profile=restored.profile;
+  if(restored.repaired){
+   storageMessage('一部の設定を読み込めませんでした。読み込めたホームと設定を使用しています。設定画面で内容を確認してください。');
+  }else if(JSON.stringify(profile)!==saved){
+   // 旧版の不要な項目を除去する。破損した記録は自動上書きしない。
+   try{localStorage.setItem(key,JSON.stringify(profile));}
+   catch{storageMessage('旧設定の整理を保存できませんでした。読み込んだ設定を使用します。');}
+  }
+ }
+}catch{
+ storageMessage('端末の保存設定を読み込めませんでした。ブラウザの保存設定を確認してください。');
+}
 function save(p        ){
  const checked=validateProfile(p);
- try{localStorage.setItem(key,JSON.stringify(checked));}catch{throw Error('端末への保存に失敗しました');}
+ try{localStorage.setItem(key,JSON.stringify(checked));}
+ catch{storageMessage('端末に設定を保存できませんでした。ブラウザの保存設定を確認してください。');throw Error('端末への保存に失敗しました');}
+ storageMessage('');
  profile=checked;applyCardOrder();theme();render();
 }
 function theme(){
  const t=profile.theme;
  document.documentElement.dataset.theme=t==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):t;
+ const themeMeta=document.querySelector?.('meta[name="theme-color"]');
+ themeMeta?.setAttribute('content',document.documentElement.dataset.theme==='light'?'#e1e4e9':'#101b28');
  for(const x of ['system','light','dark'])btn('theme-'+x).setAttribute('aria-pressed',String(t===x));
  text('theme-menu-value',({system:'システムに合わせる',light:'ホワイト',dark:'ダーク'})[t]);
 }
