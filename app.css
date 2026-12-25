@@ -317,13 +317,13 @@ body :is(input:not([type=checkbox]),textarea,[contenteditable=true]) {
  padding:calc(12px + 3pt) var(--card-inset) 46px;
 }
 .daily-cards .card-title-row {
- margin:0 0 8px;padding:0;border:0;
-}
-.daily-cards .card-title-row h2 {
- display:inline-block;flex:none;margin:0;padding:0 0 5px;
+ margin:0 0 8px;padding:0 0 5px;
  border-bottom:1px solid var(--line);
 }
-:root[data-theme=light] .daily-cards .card-title-row h2 {border-bottom-color:#a9b7c2;}
+.daily-cards .card-title-row h2 {
+ display:inline-block;flex:none;margin:0;padding:0;
+}
+:root[data-theme=light] .daily-cards .card-title-row {border-bottom-color:#a9b7c2;}
 .daily-cards .card-footer {
  position:absolute;right:5px;bottom:5px;margin:0;
 }
@@ -342,9 +342,9 @@ body.card-editing .card-reorder {border:1px solid var(--gold);place-items:center
 #daily-datebar {grid-template-rows:30px minmax(44px,auto);}
 #daily-datebar .today-slot .today-tag {margin-block:6px;}
 
-/* 星と運勢名の直下に、表示幅に合わせた細い線を引く。 */
+/* 星と運勢名の直下に、プレート内側の左右余白を残して線を引く。 */
 #daily-rating #level {
- display:flex;width:max-content;max-width:100%;margin-inline:auto;
+ display:flex;width:100%;margin-inline:auto;
  padding-bottom:5px;border-bottom:1px solid var(--line);
 }
 :root[data-theme=light] #daily-rating #level {border-bottom-color:#a9b7c2;}
