@@ -317,12 +317,13 @@ body :is(input:not([type=checkbox]),textarea,[contenteditable=true]) {
  padding:calc(12px + 3pt) var(--card-inset) 46px;
 }
 .daily-cards .card-title-row {
- margin:0 calc(-1 * var(--card-inset)) 8px;
- padding:0 var(--card-inset) 7px;
- border-bottom:1px solid var(--daily-border,#52616e);
+ margin:0 0 8px;padding:0;border:0;
 }
-:root[data-theme=light] .daily-cards .card-title-row {border-bottom-color:#a9b7c2;}
-.daily-cards .card-title-row h2 {margin:0;}
+.daily-cards .card-title-row h2 {
+ display:inline-block;flex:none;margin:0;padding:0 0 5px;
+ border-bottom:1px solid var(--line);
+}
+:root[data-theme=light] .daily-cards .card-title-row h2 {border-bottom-color:#a9b7c2;}
 .daily-cards .card-footer {
  position:absolute;right:5px;bottom:5px;margin:0;
 }
@@ -332,9 +333,26 @@ body :is(input:not([type=checkbox]),textarea,[contenteditable=true]) {
  line-height:1;border-radius:6px;
 }
 body.card-editing .daily-cards > .block {padding-right:var(--card-inset);}
-body.card-editing .daily-cards .card-title-row {padding-right:calc(var(--card-inset) + 30px);}
-body.card-editing .daily-cards .omen-line {padding-right:calc(var(--card-inset) + 30px);}
+body.card-editing .daily-cards .card-title-row {padding-right:30px;}
+body.card-editing .daily-cards .omen-line {padding-right:30px;}
+body.card-editing .daily-cards .card-title-row h2 {padding-right:0;}
 body.card-editing .card-reorder {border:1px solid var(--gold);place-items:center;}
+
+/* 今日ラベルの上下に6pxずつ確保し、日付変更時も行高を保つ。 */
+#daily-datebar {grid-template-rows:30px minmax(44px,auto);}
+#daily-datebar .today-slot .today-tag {margin-block:6px;}
+
+/* 星と運勢名の直下に、表示幅に合わせた細い線を引く。 */
+#daily-rating #level {
+ display:flex;width:max-content;max-width:100%;margin-inline:auto;
+ padding-bottom:5px;border-bottom:1px solid var(--line);
+}
+:root[data-theme=light] #daily-rating #level {border-bottom-color:#a9b7c2;}
+
+/* トップ画面の本文と説明の字間。日付・操作ボタンの寸法は維持する。 */
+#daily :is(p,.basis-text,.season-advice,.action-basis,.week-card-row,#omen-clock,.long-outing-details) {
+ letter-spacing:3px;
+}
 
 /* 長期外出方位：5日を横一列に並べ、方向記号そのものを判定色で示す。 */
 .board-method-label {display:block;margin:0 0 3px;color:var(--soft);font-size:12px;line-height:1.2;}
