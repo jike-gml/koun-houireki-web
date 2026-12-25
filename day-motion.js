@@ -2,15 +2,14 @@
 export function createDayTransition(stage            ,deck            ,date            ) {
  let stop                =null;
  function cancel(){stop?.();stop=null;}
- function run(direction       ,update         ){
+ function prepare(direction       ,update         ,interactive        ,restore          ){
   cancel();
   if(!direction||typeof deck.cloneNode!=='function'||typeof deck.animate!=='function'||
      typeof date.animate!=='function'||!date.parentElement||
-     matchMedia('(prefers-reduced-motion: reduce)').matches){update();return;}
+     matchMedia('(prefers-reduced-motion: reduce)').matches)return null;
   const rect=stage.getBoundingClientRect();
   const viewport=stage.ownerDocument?.documentElement.clientWidth||globalThis.innerWidth||rect.right;
   const leftGutter=Math.max(0,rect.left),rightGutter=Math.max(0,viewport-rect.right);
-  // カードの先端が画面端から現れる位置を起点にする。
   const offset=direction>0?viewport-rect.left:-rect.right;
   const back=deck.cloneNode(true)               ;
   // SVG の参照先も複製し、表示中の方位盤と ID が衝突しないようにする。
@@ -36,23 +35,61 @@ export function createDayTransition(stage            ,deck            ,date     
   stage.style.setProperty('--slide-right-gutter',rightGutter+'px');
   stage.dataset.transitioning='true';
   const animations            =[];
-  let done=false;
+  let done=false,keep=!interactive,frame=0,progress=0,settling=false;
   const cleanup=()=>{
    if(done)return;done=true;
+   if(frame)cancelAnimationFrame(frame);
    for(const a of animations){a.onfinish=null;a.oncancel=null;a.cancel();}
    back.remove();oldDate.remove();delete stage.dataset.transitioning;
    stage.style.removeProperty('--slide-left-gutter');stage.style.removeProperty('--slide-right-gutter');
    if(stop===cleanup)stop=null;
+   if(!keep)restore?.();
   };
   stop=cleanup;
-  const timing                         ={duration:300,easing:'cubic-bezier(.22, 1, .36, 1)',fill:'both'};
+  const timing                         =interactive
+   ?{duration:1000,easing:'linear',fill:'both'}
+   :{duration:800,easing:'cubic-bezier(.25,.7,.25,1)',fill:'both'};
   try{
    animations.push(back.animate([{transform:'scale(1)',filter:'brightness(1)'},{transform:'scale(.96)',filter:'brightness(.85)'}],timing));
    const incoming=deck.animate([{transform:'translateX('+offset+'px)',opacity:1},{transform:'translateX(0)',opacity:1}],timing);
-   animations.push(incoming,date.animate([{opacity:0},{opacity:1}],{duration:230,easing:'ease-out',fill:'both'}),
-    oldDate.animate([{opacity:1},{opacity:0}],{duration:150,easing:'ease-out',fill:'both'}));
-   incoming.onfinish=cleanup;incoming.oncancel=cleanup;
-  }catch{cleanup();}
+   animations.push(incoming,date.animate([{opacity:0},{opacity:1}],timing),
+    oldDate.animate([{opacity:1},{opacity:0}],timing));
+   if(!interactive){
+    incoming.onfinish=cleanup;incoming.oncancel=cleanup;
+   }else{
+    for(const a of animations){a.pause();a.currentTime=0;}
+   }
+  }catch{cleanup();return null;}
+  return {
+   move(distance       ){
+    if(done||settling)return;
+    progress=Math.max(0,Math.min(1,distance/Math.abs(offset)));
+    for(const a of animations)a.currentTime=progress*1000;
+   },
+   finish(commit        ){
+    if(done||settling)return;
+    settling=true;keep=commit;
+    const from=progress,to=commit?1:0;
+    const duration=Math.max(100,Math.min(380,Math.abs(to-from)*380));
+    const start=performance.now();
+    const tick=(now       )=>{
+     if(done)return;
+     const t=Math.min(1,(now-start)/duration),ease=1-Math.pow(1-t,3);
+     const p=from+(to-from)*ease;
+     for(const a of animations)a.currentTime=p*1000;
+     if(t<1)frame=requestAnimationFrame(tick);else cleanup();
+    };
+    frame=requestAnimationFrame(tick);
+   },
+   cancel:cleanup
+  };
  }
- return {run,cancel};
+ function run(direction       ,update         ){
+  let updated=false;
+  if(!prepare(direction,()=>{updated=true;update();},false)&&!updated)update();
+ }
+ function beginDrag(direction       ,update         ,restore         ){
+  return prepare(direction,update,true,restore);
+ }
+ return {run,beginDrag,cancel};
 }

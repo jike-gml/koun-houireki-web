@@ -198,13 +198,15 @@ function openDay(d       ){
 }
 const dayTransition=createDayTransition($('daily-deck-stage'),$('daily-deck'),$('date'));
 function navigateDaily(d       ){
+ dayTransition.cancel();
  if(!inRange(d)||d===date)return;
  const direction=d>date?1:-1;
  if(screen==='daily'&&!editLayout)dayTransition.run(direction,()=>openDay(d));
  else openDay(d);
 }
-function changeDay(n       ){navigateDaily(shift(date,n));}
+function changeDay(n       ){dayTransition.cancel();navigateDaily(shift(date,n));}
 function today(){
+ dayTransition.cancel();
  const d=jstDate();
  if(screen==='daily'&&date!==d){navigateDaily(d);return;}
  selectedHour=null;date=d;setScreen('daily');
@@ -596,9 +598,70 @@ for(const id of ['calendar-period','hours-period'])$(id).addEventListener('keydo
  if(mode==='hours')hourMove(n);else movePeriod(n);
 });
 swipe($('hours-period'),hourMove);
-swipe($('daily-datebar'),changeDay);swipe($('calendar-days'),movePeriod);
-swipe($('daily-deck-stage'),changeDay,target=>!!editLayout||
- (target instanceof Element&&!!target.closest('#card-longOuting,.card-reorder,.card-remove,button,input,summary')));
+swipe($('calendar-days'),movePeriod);
+// 横方向と判定した後だけ、カードを指の移動距離に合わせて動かす。
+function bindDailySwipe(el            ,ignore                                   ){
+ let touch                                                                            =null;
+ let drag                                           =null,dragDirection=0,ignoreUntil=0;
+ // 描画更新で触れた要素が入れ替わっても、指の追跡を続ける。
+ const tracking            =typeof document.addEventListener==='function'?document:el;
+ function clearDrag(){drag?.cancel();drag=null;dragDirection=0;}
+ el.addEventListener('touchstart',e=>{
+  if(e.touches.length!==1||ignore(e.target)){touch=null;return;}
+  dayTransition.cancel();clearDrag();
+  touch={x:e.touches[0].clientX,y:e.touches[0].clientY,time:performance.now(),axis:'pending'};
+ },{passive:true});
+ tracking.addEventListener('touchmove',event=>{
+  const e=event              ;
+  if(!touch)return;
+  if(e.touches.length!==1){touch=null;clearDrag();return;}
+  const dx=e.touches[0].clientX-touch.x,dy=e.touches[0].clientY-touch.y;
+  if(touch.axis==='pending'){
+   if(Math.max(Math.abs(dx),Math.abs(dy))<8)return;
+   touch.axis=Math.abs(dx)>Math.abs(dy)*1.2?'horizontal':'vertical';
+  }
+  if(touch.axis!=='horizontal')return;
+  if(e.cancelable)e.preventDefault();
+  const direction=dx<0?1:dx>0?-1:0;
+  if(drag&&direction!==dragDirection)clearDrag();
+  if(!drag&&direction&&!editLayout&&screen==='daily'){
+   const next=shift(date,direction);
+   if(inRange(next)){
+    const saved={date,selectedHour,actionDate,actionIndex,longOutingStart,longOutingSelected};
+    drag=dayTransition.beginDrag(direction,()=>openDay(next),()=>{
+     date=saved.date;selectedHour=saved.selectedHour;
+     actionDate=saved.actionDate;actionIndex=saved.actionIndex;
+     longOutingStart=saved.longOutingStart;longOutingSelected=saved.longOutingSelected;
+     render();
+    });
+    if(drag)dragDirection=direction;
+   }
+  }
+  drag?.move(Math.abs(dx));
+ },{passive:false});
+ tracking.addEventListener('touchend',event=>{
+  const e=event              ;
+  if(!touch)return;
+  const dx=e.changedTouches[0].clientX-touch.x,dy=e.changedTouches[0].clientY-touch.y;
+  const elapsed=Math.max(1,performance.now()-touch.time);
+  const horizontal=touch.axis==='horizontal'||(touch.axis==='pending'&&Math.abs(dx)>45&&Math.abs(dx)>1.5*Math.abs(dy));
+  const distance=Math.abs(dx),direction=dx<0?1:-1;
+  const commit=distance>=Math.min(100,(el.ownerDocument.documentElement.clientWidth||400)*.25)||
+   (distance>=24&&distance/elapsed>=.45);
+  if(horizontal){
+   ignoreUntil=Date.now()+400;
+   if(drag){drag.move(distance);drag.finish(commit&&direction===dragDirection);drag=null;dragDirection=0;}
+   else if(commit)changeDay(direction);
+  }else clearDrag();
+  touch=null;
+ },{passive:true});
+ tracking.addEventListener('touchcancel',()=>{touch=null;clearDrag();});
+ el.addEventListener('click',e=>{if(Date.now()<ignoreUntil){e.preventDefault();e.stopPropagation();}},true);
+}
+const ignoreDailyControls=(target                 )=>!!editLayout||
+ (target instanceof Element&&!!target.closest('#card-longOuting,.card-reorder,.card-remove,button,input,summary'));
+bindDailySwipe($('daily-datebar'),ignoreDailyControls);
+bindDailySwipe($('daily-deck-stage'),ignoreDailyControls);
 function panel(name       ){
  $('settings-menu').hidden=!!name;$('settings-back').hidden=!name;
  for(const x of ['theme','birth','home','backup','cards'])$('settings-panel-'+x).hidden=x!==name;
