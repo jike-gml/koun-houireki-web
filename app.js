@@ -164,7 +164,9 @@ function draw(r            ){
  }
  text('radar-stars',r?'☆'+r.score+' '+labels[r.score]:'');
  for(const id of ['wedge','caution-wedge','conditional-wedge','radar-good','radar-caution','radar-conditional'])$(id).setAttribute('d','');
- $('wedge').setAttribute('data-fortune-glow',String(!!r&&Object.keys(r.good).length>0));
+ const glow=String(!!r&&Object.keys(r.good).length>0);
+ $('wedge').setAttribute('data-fortune-glow',glow);
+ $('radar-good').setAttribute('data-fortune-glow',glow);
  if(r){
   const paths=(cx       ,cy       ,rad       ,group       )=>directions.map((d,i)=>d in group?wedge(cx,cy,rad,i):'').join(' ');
   $('wedge').setAttribute('d',paths(120,102,120,r.good));
@@ -607,7 +609,7 @@ function bindDailySwipe(el            ,ignore                                   
  const tracking            =typeof document.addEventListener==='function'?document:el;
  function clearDrag(){drag?.cancel();drag=null;dragDirection=0;}
  el.addEventListener('touchstart',e=>{
-  if(e.touches.length!==1||ignore(e.target)){touch=null;return;}
+  if(e.touches.length!==1||ignore(e.target)){touch=null;clearDrag();return;}
   dayTransition.cancel();clearDrag();
   touch={x:e.touches[0].clientX,y:e.touches[0].clientY,time:performance.now(),axis:'pending'};
  },{passive:true});
@@ -659,7 +661,7 @@ function bindDailySwipe(el            ,ignore                                   
  el.addEventListener('click',e=>{if(Date.now()<ignoreUntil){e.preventDefault();e.stopPropagation();}},true);
 }
 const ignoreDailyControls=(target                 )=>!!editLayout||
- (target instanceof Element&&!!target.closest('#card-longOuting,.card-reorder,.card-remove,button,input,summary'));
+ (target instanceof Element&&!!target.closest('#card-longOuting,.card-reorder,.card-remove,.map-panel,.radar-stage,button,input,summary'));
 bindDailySwipe($('daily-datebar'),ignoreDailyControls);
 bindDailySwipe($('daily-deck-stage'),ignoreDailyControls);
 function panel(name       ){
