@@ -7,6 +7,11 @@ export function createDayTransition(stage            ,deck            ,date     
   if(!direction||typeof deck.cloneNode!=='function'||typeof deck.animate!=='function'||
      typeof date.animate!=='function'||!date.parentElement||
      matchMedia('(prefers-reduced-motion: reduce)').matches){update();return;}
+  const rect=stage.getBoundingClientRect();
+  const viewport=stage.ownerDocument?.documentElement.clientWidth||globalThis.innerWidth||rect.right;
+  const leftGutter=Math.max(0,rect.left),rightGutter=Math.max(0,viewport-rect.right);
+  // カードの先端が画面端から現れる位置を起点にする。
+  const offset=direction>0?viewport-rect.left:-rect.right;
   const back=deck.cloneNode(true)               ;
   // SVG の参照先も複製し、表示中の方位盤と ID が衝突しないようにする。
   const nodes=[back,...Array.from(back.querySelectorAll('*'))];
@@ -27,6 +32,8 @@ export function createDayTransition(stage            ,deck            ,date     
   const dateParent=date.parentElement;
   update();
   stage.append(back);dateParent.append(oldDate);
+  stage.style.setProperty('--slide-left-gutter',leftGutter+'px');
+  stage.style.setProperty('--slide-right-gutter',rightGutter+'px');
   stage.dataset.transitioning='true';
   const animations            =[];
   let done=false;
@@ -34,13 +41,14 @@ export function createDayTransition(stage            ,deck            ,date     
    if(done)return;done=true;
    for(const a of animations){a.onfinish=null;a.oncancel=null;a.cancel();}
    back.remove();oldDate.remove();delete stage.dataset.transitioning;
+   stage.style.removeProperty('--slide-left-gutter');stage.style.removeProperty('--slide-right-gutter');
    if(stop===cleanup)stop=null;
   };
   stop=cleanup;
   const timing                         ={duration:300,easing:'cubic-bezier(.22, 1, .36, 1)',fill:'both'};
   try{
-   animations.push(back.animate([{transform:'scale(1)',opacity:1},{transform:'scale(.96)',opacity:.7}],timing));
-   const incoming=deck.animate([{transform:'translateX('+(direction>0?100:-100)+'%)'},{transform:'translateX(0)'}],timing);
+   animations.push(back.animate([{transform:'scale(1)',filter:'brightness(1)'},{transform:'scale(.96)',filter:'brightness(.85)'}],timing));
+   const incoming=deck.animate([{transform:'translateX('+offset+'px)',opacity:1},{transform:'translateX(0)',opacity:1}],timing);
    animations.push(incoming,date.animate([{opacity:0},{opacity:1}],{duration:230,easing:'ease-out',fill:'both'}),
     oldDate.animate([{opacity:1},{opacity:0}],{duration:150,easing:'ease-out',fill:'both'}));
    incoming.onfinish=cleanup;incoming.oncancel=cleanup;
