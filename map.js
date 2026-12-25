@@ -4,6 +4,10 @@ import {bearingDistance,directionAt,coordinates,directions} from './engine.js';
 const limit=85.05112878;
 const clamp=(n       ,a       ,b       )=>Math.max(a,Math.min(b,n));
 const mod=(n       ,m       )=>((n%m)+m)%m;
+// 画面外のホームからも表示領域の全ての角まで届く描画半径。
+export function mapCoverageRadius(q                    ,w       ,h       ){
+ return Math.hypot(Math.max(Math.abs(q.x),Math.abs(q.x-w)),Math.max(Math.abs(q.y),Math.abs(q.y-h)))*2+1;
+}
 export function pinchView(center      ,zoom       ,startMid                    ,endMid                    ,ratio       ,width       ,height       ){
  const next=clamp(zoom+Math.log2(Math.max(ratio,1e-9)),5,18),scale=2**(next-zoom);
  const c=project(center,zoom);
@@ -47,6 +51,7 @@ export function initializeMap(getHome                    ,setHome               
   button('destination-select').textContent=selecting?'指定をキャンセル':destination?'目的地を変更':'目的地を指定';
   button('destination-select').setAttribute('aria-pressed',String(selecting));
   button('destination-clear').hidden=!destination;
+  el('destination-hint').hidden=!!destination&&!selecting;
   el('destination-hint').textContent=selecting?'地図を押して目的地を選んでください。':destination?'星印が現在の目的地です。':'目的地を指定すると星印で表示します。';
   view.setAttribute('data-selecting',String(selecting||editing));
  }
@@ -86,7 +91,9 @@ export function initializeMap(getHome                    ,setHome               
   if(home){
    const q=screen(home,w,h);
    if(r&&!editing){
-    const bounds=[-15,15,75,105,165,195,255,285,345],radius=Math.hypot(w,h)*4;
+    // ホームが画面外にあっても、全ての画面端まで方位色を届かせる。
+    const bounds=[-15,15,75,105,165,195,255,285,345];
+    const radius=mapCoverageRadius(q,w,h);
     const xy=(a       )=>[q.x+radius*Math.sin(a*Math.PI/180),q.y-radius*Math.cos(a*Math.PI/180)];
     for(let i=0;i<8;i++){
      const d=directions[i],fill=d in r.caution?'#d65353':d in r.conditional?'#bf9148':d in r.good?'#16a278':'';
@@ -117,21 +124,35 @@ export function initializeMap(getHome                    ,setHome               
   el('map-scale-label').textContent=meters>=1000?(meters/1000)+' km':Math.round(meters)+' m';
   el('map-scale-bar').style.width=(meters/perPixel)+'px';
   for(const l of ['pale','std','photo'])button('layer-'+l).setAttribute('aria-pressed',String(layer===l));
+  const resultBox=el('destination-result');
+  resultBox.hidden=!destination||!home||editing;
+  const setText=(id       ,value       )=>{const e=el(id);if(e.textContent!==value)e.textContent=value;};
   if(editing){
    button('home-confirm').disabled=!candidate;
    if(candidate){input('home-edit-lat').value=String(candidate.lat);input('home-edit-lon').value=String(candidate.lon);}
   }else if(destination&&home){
-   try{const p=bearingDistance(home,destination),d=directionAt(p.bearing);
-    status.textContent=d+' '+p.bearing.toFixed(1)+'°・直線約'+p.km.toFixed(2)+' km・'+(r?(d in r.caution?'注意方位':d in r.conditional?'条件付き':d in r.good?'吉方位':'該当なし'):'生年月日を設定してください');
-   }catch{status.textContent='ホームと目的地が同じ地点です。';}
-  }else status.textContent=editing?'地図を押してホーム候補を調整できます。':'地図をタップして目的地の星印を置いてください。';
+   try{
+    const p=bearingDistance(home,destination),d=directionAt(p.bearing);
+    const verdict=r?(d in r.caution?'注意方位':d in r.conditional?'条件付き':d in r.good?'吉方位':'該当なし'):'判定未設定';
+    const kind=r?(d in r.caution?'caution':d in r.conditional?'conditional':d in r.good?'good':'neutral'):'neutral';
+    resultBox.setAttribute('data-verdict',kind);
+    setText('destination-verdict','★ 目的地　'+verdict);
+    setText('destination-bearing',d+'（'+p.bearing.toFixed(1)+'°）・直線約'+p.km.toFixed(2)+' km');
+    setText('destination-basis',r?'判定基準：'+r.date+' '+r.primary+'盤':'生年月日を設定してください。');
+   }catch{
+    resultBox.setAttribute('data-verdict','neutral');
+    setText('destination-verdict','★ 目的地　判定不可');
+    setText('destination-bearing','ホームと目的地が近すぎるか、座標を確認できません。');
+    setText('destination-basis','');
+   }
+  }
  }
  function display(){
   panel.hidden=false;el('map-consent').hidden=consent;el('map-content').hidden=!consent;
   if(consent)draw();
  }
  function reset(){
-  destination=null;selecting=false;currentPoint=null;locationRequest++;el('map-location-status').textContent='';
+  destination=null;selecting=false;currentPoint=null;locationRequest++;el('map-location-status').textContent='';status.textContent='';
   layer='pale';zoom=12;center=getHome()||{lat:35.68,lon:139.76};clearTiles();
  }
  function openHome(){
