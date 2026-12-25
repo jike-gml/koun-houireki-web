@@ -501,3 +501,29 @@ body.card-editing .card-reorder {border:1px solid var(--gold);place-items:center
 
 /* 起動時は端末テーマにかかわらず白い背景を使用する。 */
 .launch-mark,:root[data-theme=light] .launch-mark {background:#ffffff;color:#735622;}
+
+/* 日付は同じ位置で切り替え、カード群だけを左右から重ねる。 */
+.daily-deck-stage,.daily-deck {position:relative;display:flow-root;}
+.daily-deck-stage[data-transitioning=true] {overflow:clip;overflow-clip-margin:0px;}
+.daily-deck-stage[data-transitioning=true] > .daily-deck {z-index:2;}
+.daily-deck-back {
+ position:absolute;inset:0 0 auto;z-index:1;pointer-events:none;
+ transform-origin:50% 0;overflow:hidden;
+}
+.daily-deck-stage[data-transitioning=true] > .daily-deck {box-shadow:0 5px 14px #0002;}
+#daily-datebar .date-fade-ghost {
+ grid-area:2 / 2;align-self:center;z-index:1;margin:0;pointer-events:none;
+ font-size:calc(var(--daily-date-size) - 5pt);line-height:1.16;white-space:nowrap;text-align:center;
+}
+@media(prefers-reduced-motion:reduce) {
+ .daily-deck-stage[data-transitioning=true] {overflow:visible;}
+}
+
+.daily-deck-stage {touch-action:pan-y pinch-zoom;}
+.daily-deck-back [data-motion-id=daily-markers] {min-block-size:1.4em;line-height:1.4;margin:3px 0 0;}
+.daily-deck-back [data-motion-id=daily-markers]:empty {visibility:hidden;}
+.daily-deck-back [data-motion-id=daily-rating] [data-motion-id=level] {
+ display:flex;width:100%;margin-inline:auto;padding-bottom:5px;border-bottom:1px solid var(--line);
+}
+:root[data-theme=light] .daily-deck-back [data-motion-id=level] {border-bottom-color:#a9b7c2;}
+.daily-deck-back [data-motion-id=reason] {white-space:pre-line;}

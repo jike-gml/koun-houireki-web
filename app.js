@@ -1,5 +1,6 @@
 import {seasonalInfo,twelveAction,seasonalAdvice,purposes,calendarMarkers,markerMeaning,recommendedActionIndex} from './seasonal.js';
 import {initializeRadar} from './radar.js';
+import {createDayTransition} from './day-motion.js';
 import {initializeMap} from './map.js';
 import {cardIds,validateCardLayout,restoreProfile,directions,labels,stars,ordinal,parseBirthInput,shift,jstDate,needsSide,birthStar,evaluateDay,evaluateLongOuting,evaluateHour,hourSegments,coordinates} from './engine.js';
                                                                                       
@@ -182,6 +183,7 @@ function draw(r            ){
 }
 function setScreen(s                   ){
  const previous=screen;
+ if(s!=='daily')dayTransition.cancel();
  screen=s;selected=null;if(s==='calendar'){period=date.slice(0,7);weekStart=date;hoursStart=date;hourChoice=null;}
  render();
  if(previous!==s)enterMotion($(s),s==='calendar'?1:-1);
@@ -194,12 +196,19 @@ function openDay(d       ){
  setScreen('daily');
  if(fromCalendar&&typeof window!=='undefined')window.scrollTo?.({top:0,behavior:'instant'});
 }
-function changeDay(n       ){
- const d=shift(date,n);if(!inRange(d))return;
- const wasDaily=screen==='daily';openDay(d);
- if(wasDaily){enterMotion($('daily-datebar'),0,true);enterMotion($('daily-frame'),0,true);}
+const dayTransition=createDayTransition($('daily-deck-stage'),$('daily-deck'),$('date'));
+function navigateDaily(d       ){
+ if(!inRange(d)||d===date)return;
+ const direction=d>date?1:-1;
+ if(screen==='daily'&&!editLayout)dayTransition.run(direction,()=>openDay(d));
+ else openDay(d);
 }
-function today(){selectedHour=null;date=jstDate();setScreen('daily');}
+function changeDay(n       ){navigateDaily(shift(date,n));}
+function today(){
+ const d=jstDate();
+ if(screen==='daily'&&date!==d){navigateDaily(d);return;}
+ selectedHour=null;date=d;setScreen('daily');
+}
 function renderDaily(){
  let r=result(date);
  if(selectedHour&&profile.birth){try{r=evaluateHour(profile.birth,profile.side,date,selectedHour.minute);}catch{r=null;}}
@@ -533,10 +542,10 @@ for(const m of ['month','week','hours']         )btn('mode-'+m).onclick=()=>{
  if(previous!==m)enterMotion($(m==='hours'?'calendar-hours':'calendar-days'),0,false,0);
 };
 btn('month-open').onclick=()=>{const r=selected?result(selected):null;if(selected&&r&&Object.keys(r.good).length)openDay(selected);};
-const swipe=(el            ,fn                 )=>{
+const swipe=(el            ,fn                 ,ignore                                    )=>{
  let touch                         =null,ignoreUntil=0;
  el.addEventListener('touchstart',e=>{
-  touch=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null;
+  touch=e.touches.length===1&&!ignore?.(e.target)?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null;
  },{passive:true});
  el.addEventListener('touchend',e=>{
   if(!touch)return;
@@ -588,6 +597,8 @@ for(const id of ['calendar-period','hours-period'])$(id).addEventListener('keydo
 });
 swipe($('hours-period'),hourMove);
 swipe($('daily-datebar'),changeDay);swipe($('calendar-days'),movePeriod);
+swipe($('daily-deck-stage'),changeDay,target=>!!editLayout||
+ (target instanceof Element&&!!target.closest('#card-longOuting,.card-reorder,.card-remove,button,input,summary')));
 function panel(name       ){
  $('settings-menu').hidden=!!name;$('settings-back').hidden=!name;
  for(const x of ['theme','birth','home','backup','cards'])$('settings-panel-'+x).hidden=x!==name;
@@ -784,6 +795,7 @@ function refreshEditor(){
 }
 function beginEdit(){
  if(editLayout)return;
+ dayTransition.cancel();
  editLayout=currentLayout();refreshEditor();
  text('card-edit-status','');
 }
