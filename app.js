@@ -185,6 +185,9 @@ function renderDaily(){
  const actualToday=jstDate(),isToday=date===actualToday,stamp=$('today-label');
  text('date',fmt(date));stamp.hidden=false;stamp.className=isToday?'today-tag':'today-date';
  stamp.textContent=isToday?'今日':'今日：'+fmt(actualToday);
+ (stamp                     ).disabled=isToday;
+ if(isToday)stamp.removeAttribute('aria-label');
+ else stamp.setAttribute('aria-label',fmt(actualToday)+' 今日に戻る');
  text('main-method-label',selectedHour?'時盤':'日盤');
  $('daily-rating').hidden=radar;
  const level=$('level');level.className='rating lv'+(r?.score||1);
@@ -470,7 +473,17 @@ function render(){
  mapController?.sync(!cal&&radar);
  if(cal)renderCalendar();else renderDaily();
 }
-btn('prev').onclick=()=>changeDay(-1);btn('next').onclick=()=>changeDay(1);
+// 日付矢印は押下直後から短く色を残す。
+const arrowFlashTimers=new WeakMap                                           ();
+function flashDateArrow(el            ){
+ const previous=arrowFlashTimers.get(el);if(previous!==undefined)clearTimeout(previous);
+ el.classList.toggle('tap-flash',true);
+ arrowFlashTimers.set(el,setTimeout(()=>{el.classList.toggle('tap-flash',false);arrowFlashTimers.delete(el);},180));
+}
+for(const [id,step] of [['prev',-1],['next',1]]         )btn(id).onclick=()=>{
+ flashDateArrow($(id));changeDay(step);
+};
+btn('today-label').onclick=()=>{if(date!==jstDate())today();};
 btn('today').onclick=today;btn('title-today').onclick=today;btn('cal').onclick=()=>setScreen('calendar');
 for(const [id,v] of [['mode-compass',false],['mode-radar',true]]         )btn(id).onclick=()=>{
  if(radar===v)return;
