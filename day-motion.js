@@ -1,3 +1,20 @@
+// 地図の位置と操作領域を保ち、日付に応じた内容だけをフェードする。
+export function createContentFade(targets              ) {
+ const active            =[];
+ function cancel(){for(const animation of active)animation.cancel();active.length=0;}
+ function run(update         ){
+  cancel();
+  update();
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  for(const target of targets()){
+   if(typeof target.animate!=='function')continue;
+   const animation=target.animate([{opacity:0},{opacity:1}],{duration:800,easing:'ease-out'});
+   active.push(animation);
+  }
+ }
+ return {run,cancel};
+}
+
 // 表示済みのカードを背面に残し、新しい日を手前に重ねる。
 export function createDayTransition(stage            ,deck            ,date            ) {
  let stop                =null;

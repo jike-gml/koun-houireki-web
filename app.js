@@ -1,6 +1,6 @@
 import {seasonalInfo,twelveAction,seasonalAdvice,purposes,calendarMarkers,markerMeaning,recommendedActionIndex} from './seasonal.js';
 import {initializeRadar} from './radar.js';
-import {createDayTransition} from './day-motion.js';
+import {createDayTransition,createContentFade} from './day-motion.js';
 import {initializeMap} from './map.js';
 import {cardIds,validateCardLayout,restoreProfile,directions,labels,stars,ordinal,parseBirthInput,shift,jstDate,needsSide,birthStar,evaluateDay,evaluateLongOuting,evaluateHour,hourSegments,coordinates} from './engine.js';
                                                                                       
@@ -185,7 +185,7 @@ function draw(r            ){
 }
 function setScreen(s                   ){
  const previous=screen;
- if(s!=='daily')dayTransition.cancel();
+ if(s!=='daily'){dayTransition.cancel();radarFade.cancel();}
  screen=s;selected=null;if(s==='calendar'){period=date.slice(0,7);weekStart=date;hoursStart=date;hourChoice=null;}
  render();
  if(previous!==s)enterMotion($(s),s==='calendar'?1:-1);
@@ -199,16 +199,26 @@ function openDay(d       ){
  if(fromCalendar&&typeof window!=='undefined')window.scrollTo?.({top:0,behavior:'instant'});
 }
 const dayTransition=createDayTransition($('daily-deck-stage'),$('daily-deck'),$('date'));
+// 地図、カードの枠、操作ボタンにはアニメーションを適用しない。
+const radarFade=createContentFade(()=>[
+ 'date','today-label','daily-markers','radar-best','radar-warn','radar-conditional-label',
+ 'map-overlay','radar-good','radar-caution','radar-conditional',
+ 'count','stamp','omen-clock','action-recommend','action','twelve-label',
+ 'season-label','season-advice','direction-memo','long-outing-range',
+ 'long-outing-selected-date','long-outing-selected-info','long-outing-evidence',
+ 'week-card-range','week-card-list'
+].map($));
 function navigateDaily(d       ){
- dayTransition.cancel();
+ dayTransition.cancel();radarFade.cancel();
  if(!inRange(d)||d===date)return;
  const direction=d>date?1:-1;
- if(screen==='daily'&&!editLayout)dayTransition.run(direction,()=>openDay(d));
+ if(screen==='daily'&&!editLayout&&radar)radarFade.run(()=>openDay(d));
+ else if(screen==='daily'&&!editLayout)dayTransition.run(direction,()=>openDay(d));
  else openDay(d);
 }
 function changeDay(n       ){dayTransition.cancel();navigateDaily(shift(date,n));}
 function today(){
- dayTransition.cancel();
+ dayTransition.cancel();radarFade.cancel();
  const d=jstDate();
  if(screen==='daily'&&date!==d){navigateDaily(d);return;}
  selectedHour=null;date=d;setScreen('daily');
@@ -527,6 +537,7 @@ btn('today-label').onclick=()=>{if(date!==jstDate())today();};
 btn('today').onclick=today;btn('title-today').onclick=today;btn('cal').onclick=()=>setScreen('calendar');
 for(const [id,v] of [['mode-compass',false],['mode-radar',true]]         )btn(id).onclick=()=>{
  if(radar===v)return;
+ dayTransition.cancel();radarFade.cancel();
  radar=v;render();enterMotion($(v?'radar':'daily-pair'));
 };
 function toggleCompass(){
@@ -626,7 +637,7 @@ function bindDailySwipe(el            ,ignore                                   
   if(e.cancelable)e.preventDefault();
   const direction=dx<0?1:dx>0?-1:0;
   if(drag&&direction!==dragDirection)clearDrag();
-  if(!drag&&direction&&!editLayout&&screen==='daily'){
+  if(!drag&&direction&&!editLayout&&screen==='daily'&&!radar){
    const next=shift(date,direction);
    if(inRange(next)){
     const saved={date,selectedHour,actionDate,actionIndex,longOutingStart,longOutingSelected};
