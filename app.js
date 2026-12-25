@@ -166,7 +166,14 @@ function setScreen(s                   ){
  render();
  if(previous!==s)enterMotion($(s),s==='calendar'?1:-1);
 }
-function openDay(d       ){if(!inRange(d))return;selectedHour=null;date=d;setScreen('daily');}
+function openDay(d       ){
+ if(!inRange(d))return;
+ const fromCalendar=screen==='calendar';
+ selectedHour=null;date=d;
+ if(fromCalendar)radar=false;
+ setScreen('daily');
+ if(fromCalendar&&typeof window!=='undefined')window.scrollTo?.({top:0,behavior:'instant'});
+}
 function changeDay(n       ){
  const d=shift(date,n);if(!inRange(d))return;
  const wasDaily=screen==='daily';openDay(d);

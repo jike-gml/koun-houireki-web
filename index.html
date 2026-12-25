@@ -574,14 +574,20 @@ License: SIL-1.1
     <button id="map-start" type="button">同意して地図を表示</button>
    </div>
    <div id="map-content" hidden>
-    <div class="map-layers" role="group" aria-label="地図の種類">
-     <button id="layer-pale" type="button" aria-pressed="true">淡色地図</button><button id="layer-std" type="button" aria-pressed="false">標準地図</button><button id="layer-photo" type="button" aria-pressed="false">航空写真</button>
-    </div>
     <div id="map-viewport" class="map-viewport" role="group" aria-label="北が上の地図。ドラッグで移動、2本指で拡大縮小、目的地指定中はタップで地点を選択。" tabindex="0">
      <div id="map-tiles" class="map-tiles" aria-hidden="true"></div><svg id="map-overlay" class="map-overlay" aria-hidden="true"></svg>
      <div class="map-scale" aria-hidden="true"><span id="map-scale-label"></span><i id="map-scale-bar"></i></div>
      <span class="map-north" aria-label="北が上">▲<small>北</small></span>
+     <div class="map-layer-popup" id="map-layer-popup" role="dialog" aria-labelledby="map-layer-title" hidden>
+      <div class="map-layer-heading"><strong id="map-layer-title">地図の種類</strong><button id="map-layer-close" type="button" aria-label="地図の種類を閉じる">✕</button></div>
+      <div class="map-layers" role="group" aria-label="地図の種類">
+       <button id="layer-pale" type="button" aria-pressed="true"><strong>淡色地図</strong><small>色を抑えて方位を見やすく表示</small></button>
+       <button id="layer-std" type="button" aria-pressed="false"><strong>標準地図</strong><small>道路や地形、地名を色分け表示</small></button>
+       <button id="layer-photo" type="button" aria-pressed="false"><strong>航空写真</strong><small>上空から撮影した地表の様子を表示</small></button>
+      </div>
+     </div>
      <div class="map-nav" aria-label="地図操作">
+      <button id="map-layer-menu" type="button" aria-label="地図の種類を選ぶ" title="地図の種類" aria-controls="map-layer-popup" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 8 9-5 9 5-9 5-9-5Zm0 5 9 5 9-5M3 18l9 5 9-5"/></svg></button>
       <button id="map-locate" type="button" aria-label="現在地を表示" title="現在地を表示">◎</button>
       <button id="map-home" type="button" aria-label="ホームへ" title="ホームへ">⌂</button>
       <button id="map-plus" type="button" aria-label="拡大">＋</button><button id="map-minus" type="button" aria-label="縮小">−</button>

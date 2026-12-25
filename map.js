@@ -29,6 +29,20 @@ export function initializeMap(getHome                    ,setHome               
  let visible=false,editing=false,consent=false,layer                     ='pale',zoom=12;
  let center      ={lat:35.68,lon:139.76},destination           =null,candidate           =null;
  let selecting=false;
+ const layerPopup=el('map-layer-popup'),layerMenu=button('map-layer-menu');
+ function closeLayers(restoreFocus=false){
+  layerPopup.hidden=true;layerMenu.setAttribute('aria-expanded','false');
+  if(restoreFocus)layerMenu.focus();
+ }
+ layerMenu.onclick=()=>{
+  if(!layerPopup.hidden){closeLayers(true);return;}
+  layerPopup.hidden=false;layerMenu.setAttribute('aria-expanded','true');button('layer-'+layer).focus();
+ };
+ button('map-layer-close').onclick=()=>closeLayers(true);
+ layerPopup.addEventListener('keydown',e=>{if((e                 ).key==='Escape'){e.preventDefault();closeLayers(true);}});
+ document.addEventListener?.('pointerdown',e=>{
+  if(!layerPopup.hidden&&!(e.target                )?.closest?.('.map-layer-popup, #map-layer-menu'))closeLayers();
+ });
  function selectionUI(){
   button('destination-select').textContent=selecting?'指定をキャンセル':destination?'目的地を変更':'目的地を指定';
   button('destination-select').setAttribute('aria-pressed',String(selecting));
@@ -121,7 +135,7 @@ export function initializeMap(getHome                    ,setHome               
   layer='pale';zoom=12;center=getHome()||{lat:35.68,lon:139.76};clearTiles();
  }
  function openHome(){
-  editing=true;gpsRequest++;selecting=false;candidate=getHome()||null;center=candidate||{lat:35.68,lon:139.76};zoom=12;layer='pale';clearTiles();
+  closeLayers();editing=true;gpsRequest++;selecting=false;candidate=getHome()||null;center=candidate||{lat:35.68,lon:139.76};zoom=12;layer='pale';clearTiles();
   homeSlot.append(panel);display();
   el('home-dialog-title').textContent=getHome()?'ホームを変更':'ホームを登録';
   el('home-gps-status').textContent='地図を押してホームの位置を選び、保存してください。現在地も利用できます。';
@@ -180,7 +194,7 @@ export function initializeMap(getHome                    ,setHome               
   candidate={lat:Number(lat),lon:Number(lon)};center=candidate;button('home-confirm').disabled=false;draw();
  };
  button('map-start').onclick=()=>{consent=true;display();};
- for(const l of ['pale','std','photo']         )button('layer-'+l).onclick=()=>{layer=l;clearTiles();draw();};
+ for(const l of ['pale','std','photo']         )button('layer-'+l).onclick=()=>{layer=l;clearTiles();draw();closeLayers(true);};
  button('map-plus').onclick=()=>{zoom=clamp(Math.round(zoom)+1,5,18);draw();};
  button('map-minus').onclick=()=>{zoom=clamp(Math.round(zoom)-1,5,18);draw();};
  button('map-home').onclick=()=>{const p=getHome();if(p){center=p;draw();}};
@@ -207,7 +221,7 @@ export function initializeMap(getHome                    ,setHome               
  const separation=(a                    ,b                    )=>Math.hypot(a.x-b.x,a.y-b.y);
  view.addEventListener('pointerdown',e=>{
   const p=e                ;
-  if(p.button!==0||(p.target                )?.closest?.('button')||pointers.size>=2)return;
+  if(p.button!==0||(p.target                )?.closest?.('button, .map-layer-popup')||pointers.size>=2)return;
   pointers.set(p.pointerId,localPoint(p));view.setPointerCapture(p.pointerId);
   const c=project(center,zoom);
   if(pointers.size===1){drag={id:p.pointerId,x:p.clientX,y:p.clientY,cx:c.x,cy:c.y,moved:false};return;}
@@ -261,7 +275,7 @@ export function initializeMap(getHome                    ,setHome               
  if(typeof ResizeObserver!=='undefined')new ResizeObserver(draw).observe(view);
  function sync(show        ){
   const was=visible;visible=show;
-  if(!show&&was){destination=null;}
+  if(!show&&was){destination=null;closeLayers();}
   if(show&&!was){reset();display();if(!getHome()&&!editing)openHome();}
  }
  return {refresh:draw,sync,openHome};

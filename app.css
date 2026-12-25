@@ -426,3 +426,20 @@ body.card-editing .card-reorder {border:1px solid var(--gold);place-items:center
 /* 吉日名の有無にかかわらず、日盤の上に同じ高さの行を確保する。 */
 #daily-markers {min-block-size:1.4em;line-height:1.4;margin:3px 0 0;}
 #daily-markers:empty {visibility:hidden;}
+
+/* レーダーの地図を枠いっぱいに表示し、地図種別は操作メニューから選ぶ。 */
+#radar-map-slot .map-panel {border:0;border-radius:0;padding:0;margin:4px 0 0;}
+#radar-map-slot .map-viewport {width:100%;height:auto;aspect-ratio:1;min-height:0;max-height:none;}
+.map-nav button svg {display:block;width:23px;height:23px;margin:auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.map-layer-popup {
+ position:absolute;right:52px;bottom:6px;z-index:4;width:min(235px,calc(100% - 62px));
+ max-height:calc(100% - 12px);overflow:auto;cursor:auto;touch-action:pan-y;
+ padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--txt);
+ box-shadow:0 3px 12px #0005;
+}
+.map-layer-heading {display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:14px;}
+.map-layer-heading button {min-width:32px;min-height:32px;padding:0;}
+.map-layer-popup .map-layers {display:grid;gap:4px;margin:4px 0 0;}
+.map-layer-popup .map-layers button {display:grid;text-align:left;white-space:normal;gap:1px;padding:5px 7px;min-height:44px;line-height:1.3;}
+.map-layer-popup .map-layers small {font-size:10px;color:var(--soft);}
+#home-dialog #map-layer-menu,#home-dialog .map-layer-popup {display:none!important;}
