@@ -53,7 +53,7 @@ function theme(){
  const t=profile.theme;
  document.documentElement.dataset.theme=t==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):t;
  const themeMeta=document.querySelector?.('meta[name="theme-color"]');
- themeMeta?.setAttribute('content',document.documentElement.dataset.theme==='light'?'#e1e4e9':'#101b28');
+ themeMeta?.setAttribute('content',document.documentElement.dataset.theme==='light'?'#ffffff':'#101b28');
  for(const x of ['system','light','dark'])btn('theme-'+x).setAttribute('aria-pressed',String(t===x));
  text('theme-menu-value',({system:'システムに合わせる',light:'ホワイト',dark:'ダーク'})[t]);
 }
