@@ -51,7 +51,9 @@ export function initializeMap(getHome                    ,setHome               
   button('destination-select').textContent=selecting?'指定をキャンセル':destination?'目的地を変更':'目的地を指定';
   button('destination-select').setAttribute('aria-pressed',String(selecting));
   button('destination-clear').hidden=!destination;
-  el('destination-hint').hidden=!!destination&&!selecting;
+  el('map-destination-guide').hidden=!selecting;
+  el('destination-hint').hidden=true;
+  view.setAttribute('data-destination-selecting',String(selecting));
   el('destination-hint').textContent=selecting?'地図を押して目的地を選んでください。':destination?'星印が現在の目的地です。':'目的地を指定すると星印で表示します。';
   view.setAttribute('data-selecting',String(selecting||editing));
  }

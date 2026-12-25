@@ -464,3 +464,29 @@ body.card-editing .card-reorder {border:1px solid var(--gold);place-items:center
 .destination-result[data-verdict=good] strong {color:#12694e;}
 .destination-result[data-verdict=caution] strong {color:#a23838;}
 .destination-result[data-verdict=conditional] strong {color:#89500c;}
+
+/* 地図操作と起動画面 */
+:root[data-theme=light] .map-nav button,
+:root[data-theme=light] .map-north,
+:root[data-theme=light] .map-scale {
+ background:#fff;color:#26343d;border:1px solid #a9b7c2;
+}
+:root[data-theme=light] .map-scale i {border-color:#26343d;}
+:root[data-theme=light] .map-nav button svg {stroke:currentColor;}
+.map-edit-home {
+ position:absolute;top:6px;left:6px;z-index:3;
+ min-width:0;min-height:0;padding:4pt;font-size:calc(1rem - 3pt);line-height:1.25;
+ background:#182b38;color:#fff;border:1px solid #77838b;border-radius:7px;
+}
+:root[data-theme=light] .map-edit-home {background:#fff;color:#26343d;border-color:#a9b7c2;}
+.map-destination-guide {
+ position:absolute;bottom:0;left:0;right:50px;z-index:2;pointer-events:none;
+ padding:5px 8px;background:#fff;color:#26343d;font-size:12px;line-height:1.4;
+}
+.map-viewport[data-destination-selecting=true] .map-scale {bottom:40px;}
+.destination-tools {border-top:0;margin-top:4px;padding-top:0;}
+.destination-actions {margin:4px 0;}
+.launch-mark,:root[data-theme=light] .launch-mark {
+ background:linear-gradient(to bottom,#fafafa,#e1e4e9);color:#735622;
+}
+.launch-logo {width:44px;height:44px;}
