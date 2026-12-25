@@ -422,3 +422,7 @@ body.card-editing .card-reorder {border:1px solid var(--gold);place-items:center
 #daily-datebar .arrow:active,#daily-datebar .arrow.tap-flash {
  background:var(--gold);border-color:var(--gold);color:var(--bg);
 }
+
+/* 吉日名の有無にかかわらず、日盤の上に同じ高さの行を確保する。 */
+#daily-markers {min-block-size:1.4em;line-height:1.4;margin:3px 0 0;}
+#daily-markers:empty {visibility:hidden;}

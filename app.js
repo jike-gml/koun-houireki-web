@@ -198,7 +198,7 @@ function renderDaily(){
   level.replaceChildren(starsEl,word);level.setAttribute('role','img');level.setAttribute('aria-label','金運 星'+r.score+'つ、'+labels[r.score]);
  }else{level.textContent='生年月日を設定してください';level.removeAttribute('role');level.removeAttribute('aria-label');}
  const markers=calendarMarkers(date);
- text('daily-markers',markers.join(' ・ '));$('daily-markers').hidden=!markers.length;
+ text('daily-markers',markers.join(' ・ '));
  btn('prev').disabled=date<=min;btn('next').disabled=date>=max;
  draw(r);
  text('reading',!r?(inRange(date)?'設定から生年月日を登録すると、日別の方位を確認できます。':'対応期間は2026〜2027年です。'):
