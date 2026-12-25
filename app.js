@@ -47,11 +47,11 @@ let mapController                                      =null;
 let radarController                                        =null;
 // 操作時だけ再生し、再操作では前の動きを止める。
 const activeMotion=new WeakMap                       ();
-function enterMotion(el            ,direction=0,stationary=false){
+function enterMotion(el            ,direction=0,stationary=false,vertical=4){
  if(typeof el.animate!=='function'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  activeMotion.get(el)?.cancel();
  const frames=stationary?[{opacity:.65},{opacity:1}]:[
-  {opacity:.65,transform:'translate3d('+(direction*12)+'px, 4px, 0) scale(.99)'},
+  {opacity:.65,transform:'translate3d('+(direction*12)+'px, '+vertical+'px, 0)'+(vertical?' scale(.99)':'')},
   {opacity:1,transform:'translate3d(0, 0, 0) scale(1)'}
  ];
  const animation=el.animate(frames,{duration:270,easing:'cubic-bezier(.22, 1, .36, 1)'});
@@ -299,7 +299,7 @@ function renderCalendar(){
  text('calendar-period',y+'年'+m+'月');text('calendar-today-text','今日：'+fmt(jstDate()));
  $('calendar-days').hidden=mode==='hours';$('calendar-hours').hidden=mode!=='hours';
  for(const x of ['month','week','hours'])btn('mode-'+x).setAttribute('aria-pressed',String(mode===x));
- if(mode==='hours'){renderHours();fitCalendarHeadings();return;}
+ if(mode==='hours'){renderHours();return;}
  $('grid').hidden=mode==='week';$('week-list').hidden=mode!=='week';
  $('legend').hidden=mode!=='month';$('month-preview').hidden=mode!=='month';
  for(const x of ['month','week'])btn('mode-'+x).setAttribute('aria-pressed',String(mode===x));
@@ -354,25 +354,7 @@ function renderCalendar(){
    b.onclick=()=>openDay(d);$('week-list').append(b);
   }
  }
- fitCalendarHeadings();
 }
-// 漢字表記を保ち、幅が足りる範囲で見出しだけを縮小する。
-function fitCalendarHeadings(){
- if(typeof getComputedStyle!=='function')return;
- for(const id of ['calendar-period','hours-period']){
-  const el=$(id);el.style.fontSize='';
-  if(!el.clientWidth)continue;
-  let size=parseFloat(getComputedStyle(el).fontSize);
-  while(el.scrollWidth>el.clientWidth+1&&size>16){
-   size=Math.max(16,size-.5);el.style.fontSize=size+'px';
-  }
- }
-}
-if(typeof ResizeObserver!=='undefined'){
- const headingObserver=new ResizeObserver(()=>fitCalendarHeadings());
- for(const id of ['calendar-period','hours-period'])if($(id).parentElement)headingObserver.observe($(id).parentElement );
-}
-if(typeof document!=='undefined'&&document.fonts)document.fonts.ready.then(fitCalendarHeadings);
 // 5日分の左右に1日ずつ置き、移動中も表の内容を保つ。
 let hourStep=0,hourAnimating=false,hourMotion=0,ignoreHourClickUntil=0;
 const hourView=$('hour-scroll');
@@ -414,7 +396,7 @@ function renderHours(keepScroll=false,entered            =null){
  const days=Array.from({length:5},(_,i)=>shift(hoursStart,i));
  const track=[shift(hoursStart,-1),...days,shift(hoursStart,5)];
  const scrollTop=keepScroll?hourView.scrollTop:0;
- text('hours-period',dateRange(days[0],days[4]));fitCalendarHeadings();
+ text('hours-period',dateRange(days[0],days[4]));
  const head=$('hour-head'),body=$('hour-body');head.replaceChildren();body.replaceChildren();
  const hr=document.createElement('tr'),corner=document.createElement('th');corner.textContent='時間';hr.append(corner);
  for(const d of track){
@@ -476,7 +458,7 @@ function movePeriod(n       ){
  if(mode==='week'){const d=shift(weekStart,n);if(inRange(d)&&d<=shift(max,-6)){weekStart=d;period=d.slice(0,7);}}
  else{const [y,m]=period.split('-').map(Number);const d=new Date(Date.UTC(y,m-1+n,1)).toISOString().slice(0,10);if(inRange(d))period=d.slice(0,7);}
  selected=null;renderCalendar();
- if(previous!==(mode==='week'?weekStart:period))enterMotion($('calendar-days'),n);
+ if(previous!==(mode==='week'?weekStart:period))enterMotion($('calendar-days'),n,false,0);
 }
 function render(){
  if(screen!=='calendar')stopHourMotion();
@@ -506,7 +488,7 @@ $('compass-home-toggle').onkeydown=e=>{
 };
 for(const m of ['month','week','hours']         )btn('mode-'+m).onclick=()=>{
  const previous=mode;stopHourMotion();mode=m;selected=null;renderCalendar();
- if(previous!==m)enterMotion($(m==='hours'?'calendar-hours':'calendar-days'));
+ if(previous!==m)enterMotion($(m==='hours'?'calendar-hours':'calendar-days'),0,false,0);
 };
 btn('month-open').onclick=()=>{const r=selected?result(selected):null;if(selected&&r&&Object.keys(r.good).length)openDay(selected);};
 const swipe=(el            ,fn                 )=>{

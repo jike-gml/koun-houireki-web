@@ -617,12 +617,12 @@ License: SIL-1.1
 </section>
 <div class="daily-cards" id="daily-cards">
 <section class="block countbox" id="card-omen" aria-labelledby="omen-title"><button type="button" class="card-remove" id="remove-omen" aria-label="次の吉兆までを非表示" hidden>✕</button>
-<div class="omen-line" aria-live="off">
+<div class="omen-line card-title-row" aria-live="off">
 <div class="daily-card-heading"><h2 id="omen-title">次の吉兆まで</h2></div><strong id="count" hidden></strong>
 </div>
 <p id="stamp"></p>
 <small id="omen-clock"></small><div class="card-footer"><button type="button" class="card-reorder" id="reorder-omen" aria-label="次の吉兆までの表示順を変更">⠿</button></div></section>
-<section class="block action-card" id="card-action" hidden><button type="button" class="card-remove" id="remove-action" aria-label="開運行動を非表示" hidden>✕</button><div class="daily-card-heading"><h2 id="action-title">開運行動</h2></div><div class="action-recommend"><strong id="action-recommend-label">今日のおすすめ</strong><p id="action-recommend"></p></div>
+<section class="block action-card" id="card-action" hidden><button type="button" class="card-remove" id="remove-action" aria-label="開運行動を非表示" hidden>✕</button><div class="daily-card-heading card-title-row"><h2 id="action-title">開運行動</h2></div><div class="action-recommend"><strong id="action-recommend-label">今日のおすすめ</strong><p id="action-recommend"></p></div>
 <div class="actions action-options" id="actions" role="group" aria-label="行動を選ぶ"></div><p class="copy" id="action" aria-live="polite"></p>
 <div class="action-basis"><p class="season-twelve" id="twelve-label"></p><small>十二直に合わせて行動例を選ぶアプリ独自の目安です。くじの当せん確率や勝率は方位で変わりません。</small></div>
 <details class="season-panel"><summary>二十四節気のヒント</summary>
@@ -630,17 +630,17 @@ License: SIL-1.1
 <ul id="season-advice" class="season-advice" aria-live="polite"></ul>
 <small>節気は季節の目安です。星や方位の判定には加点しません。</small>
 </details><div class="card-footer"><button type="button" class="card-reorder" id="reorder-action" aria-label="開運行動の表示順を変更">⠿</button></div></section>
-<section class="block" id="card-direction" aria-labelledby="direction-title"><button type="button" class="card-remove" id="remove-direction" aria-label="方位メモを非表示" hidden>✕</button><h2 id="direction-title">方位メモ</h2>
+<section class="block" id="card-direction" aria-labelledby="direction-title"><button type="button" class="card-remove" id="remove-direction" aria-label="方位メモを非表示" hidden>✕</button><div class="card-title-row"><h2 id="direction-title">方位メモ</h2></div>
 <p class="copy" id="direction-memo"></p><div class="card-footer"><button type="button" class="card-reorder" id="reorder-direction" aria-label="方位メモの表示順を変更">⠿</button></div></section>
 <section class="block long-outing-card" id="card-longOuting" aria-labelledby="long-outing-title"><button type="button" class="card-remove" id="remove-longOuting" aria-label="長期外出方位を非表示" hidden>✕</button>
-<div class="long-outing-heading"><h2 id="long-outing-title">長期外出方位</h2><small>年盤・月盤・日盤</small></div>
+<div class="long-outing-heading card-title-row"><h2 id="long-outing-title">長期外出方位</h2><small>年盤・月盤・日盤</small></div>
 <p class="long-outing-range" id="long-outing-range"></p>
 <div class="long-outing-grid" id="long-outing-grid" role="group" aria-label="5日分の長期外出方位"></div>
 <section class="long-outing-selected" aria-live="polite" aria-labelledby="long-outing-selected-date"><h3 id="long-outing-selected-date"></h3><div id="long-outing-selected-info"></div></section>
 <details class="long-outing-details" id="long-outing-details"><summary><span>判定の根拠を表示 ▽</span><span>判定の根拠を閉じる △</span></summary><p class="long-outing-evidence-caption">選択日以外の4日分</p><div id="long-outing-evidence"></div></details>
 <p class="long-outing-note">旅行など、日をまたぐ外出の方位を5日分ずつ確認できます。左右にスワイプすると5日ずつ移動します。</p>
 <div class="card-footer"><button type="button" class="card-reorder" id="reorder-longOuting" aria-label="長期外出方位の表示順を変更">⠿</button></div></section>
-<section class="block" id="card-week" aria-labelledby="week-card-title"><button type="button" class="card-remove" id="remove-week" aria-label="今週の吉兆を非表示" hidden>✕</button><h2 id="week-card-title">今週の吉兆</h2>
+<section class="block" id="card-week" aria-labelledby="week-card-title"><button type="button" class="card-remove" id="remove-week" aria-label="今週の吉兆を非表示" hidden>✕</button><div class="card-title-row"><h2 id="week-card-title">今週の吉兆</h2></div>
 <p class="card-caption" id="week-card-range"></p><div id="week-card-list" class="week-card-list"></div>
 <div class="card-footer"><button type="button" class="card-reorder" id="reorder-week" aria-label="今週の吉兆の表示順を変更">⠿</button></div></section>
 

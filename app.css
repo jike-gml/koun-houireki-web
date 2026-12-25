@@ -190,9 +190,11 @@
  margin:0 0 8px;
 }
 #calendar[data-mode] .monthHead h2 {
- width:max-content;max-width:100%;white-space:nowrap;
- overflow-x:auto;scrollbar-width:thin;line-height:1.25;
+ width:auto;max-width:100%;white-space:nowrap;
+ overflow:visible;line-height:1.25;
 }
+#calendar[data-mode=week] #calendar-period,
+#calendar[data-mode=hours] #hours-period {font-size:clamp(13px,4.2vw,21px);}
 #calendar .monthHead small {align-self:flex-end;}
 #calendar .monthHead h2:focus-visible {outline:2px solid var(--gold);outline-offset:2px;}
 #calendar .calendar-nav {display:none;}
@@ -305,6 +307,34 @@ body :is(input:not([type=checkbox]),textarea,[contenteditable=true]) {
  from {opacity:.35;transform:translateY(-4px);}
  to {opacity:1;transform:none;}
 }
+
+/* ヘッダーの上下の余白をそれぞれ2px詰める。 */
+.mast .radar-modes button {min-height:40px;padding-block:2px;}
+
+/* カード見出しの下線を左右のカード端まで伸ばす。 */
+.daily-cards > .block {
+ --card-inset:calc(14px + 3pt);
+ padding:calc(12px + 3pt) var(--card-inset) 46px;
+}
+.daily-cards .card-title-row {
+ margin:0 calc(-1 * var(--card-inset)) 8px;
+ padding:0 var(--card-inset) 7px;
+ border-bottom:1px solid var(--daily-border,#52616e);
+}
+:root[data-theme=light] .daily-cards .card-title-row {border-bottom-color:#a9b7c2;}
+.daily-cards .card-title-row h2 {margin:0;}
+.daily-cards .card-footer {
+ position:absolute;right:5px;bottom:5px;margin:0;
+}
+.daily-cards .card-reorder {
+ width:40px;height:40px;min-height:40px;padding:0;
+ display:grid;place-items:end;border:0;background:transparent;
+ line-height:1;border-radius:6px;
+}
+body.card-editing .daily-cards > .block {padding-right:var(--card-inset);}
+body.card-editing .daily-cards .card-title-row {padding-right:calc(var(--card-inset) + 30px);}
+body.card-editing .daily-cards .omen-line {padding-right:calc(var(--card-inset) + 30px);}
+body.card-editing .card-reorder {border:1px solid var(--gold);place-items:center;}
 
 /* 長期外出方位：5日を横一列に並べ、方向記号そのものを判定色で示す。 */
 .board-method-label {display:block;margin:0 0 3px;color:var(--soft);font-size:12px;line-height:1.2;}
