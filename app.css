@@ -338,10 +338,16 @@ body.card-editing .daily-cards .omen-line {padding-right:30px;}
 body.card-editing .daily-cards .card-title-row h2 {padding-right:0;}
 body.card-editing .card-reorder {border:1px solid var(--gold);place-items:center;}
 
-/* 今日ラベルの上下に6pxずつ確保し、日付変更時も行高を保つ。 */
-#daily-datebar {grid-template-rows:30px minmax(44px,auto);}
-#daily-datebar .today-slot .today-tag {margin-block:6px;}
-#daily-datebar .today-slot {grid-area:1 / 1 / 2 / -1;place-items:center;}
+/* 今日と本日日付は同じ行高を使い、上下の余白を各2pt縮める。 */
+#daily-datebar {grid-template-rows:calc(30px - 4pt) minmax(44px,auto);}
+#daily-datebar .today-slot {
+ grid-area:1 / 1 / 2 / -1;place-items:center;block-size:auto;min-block-size:0;
+}
+#daily-datebar .today-slot :is(.today-tag,.today-date) {margin-block:2.5pt;}
+#daily-datebar .arrow svg {
+ display:block;width:calc(var(--daily-date-size) * .8);height:calc(var(--daily-date-size) * .8);
+ fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;
+}
 #daily-datebar .today-date {
  font-family:var(--koun-gothic);font-size:calc(var(--daily-date-size) - 10pt);
  line-height:1.25;white-space:nowrap;color:var(--soft);font-variant-numeric:tabular-nums;
