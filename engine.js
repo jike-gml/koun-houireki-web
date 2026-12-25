@@ -1,20 +1,23 @@
                                                             
                                             
-export const cardIds = ['action','omen','direction','longOuting','week','pillars']         ;
+export const cardIds = ['action','omen','direction','longOuting','week']         ;
                                             
                                                            
 export function validateCardLayout(v        )            {
  if(!v||typeof v!=='object')throw Error('カード設定が無効です');
  const x=v              ;
- if(!Array.isArray(x.order)||(x.order.length<4||x.order.length>cardIds.length)||new Set(x.order).size!==x.order.length||
-    !x.order.every(id=>cardIds.includes(id))||!Array.isArray(x.hidden)||
-    !x.hidden.every(id=>cardIds.includes(id))||new Set(x.hidden).size!==x.hidden.length)
+ // 旧版の四柱推命カードだけを除去し、ほかの表示設定を引き継ぐ。
+ const legacy=(id        )=>id==='pillars'||cardIds.includes(id          );
+ if(!Array.isArray(x.order)||(x.order.length<4||x.order.length>6)||new Set(x.order).size!==x.order.length||
+    !x.order.every(legacy)||!Array.isArray(x.hidden)||
+    !x.hidden.every(legacy)||new Set(x.hidden).size!==x.hidden.length)
   throw Error('カード設定が無効です');
- const order=[...x.order];
+ const order=x.order.filter(id=>cardIds.includes(id));
+ if(order.length<4)throw Error('カード設定が無効です');
  for(const id of cardIds)if(!order.includes(id))order.push(id);
- return {order,hidden:[...x.hidden]};
+ return {order,hidden:x.hidden.filter(id=>cardIds.includes(id))};
 }
-                                                                                                                                                                                                      
+                                                                                                                                                                                   
                                                 
                                                                                        
                                                                                  
@@ -30,6 +33,14 @@ export function ordinal(s       )        {
   const t=Date.parse(s+'T00:00:00Z');
   if(!Number.isFinite(t)||new Date(t).toISOString().slice(0,10)!==s) throw Error('日付が無効です');
   return Math.floor(t/DAY);
+}
+// 数字入力と区切り付き入力を受け付け、実在する日付だけを ISO 形式にする。
+export function parseBirthInput(value       )             {
+ const s=value.normalize('NFKC').trim();
+ const m=/^(\d{4})(\d{2})(\d{2})$/.exec(s)||/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/.exec(s);
+ if(!m)return null;
+ const date=m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');
+ try{ordinal(date);return date;}catch{return null;}
 }
 export function shift(s       ,n       )        {return new Date((ordinal(s)+n)*DAY).toISOString().slice(0,10);}
 export function jstDate(now     =new Date())        {return new Date(now.getTime()+9*3600000).toISOString().slice(0,10);}

@@ -422,7 +422,6 @@ button,small,.small,.muted,.badge,.grid .cell,.legend,.key,.scale-note,.compass 
 #daily-rating #level :is(.rating-stars,.rating-word){font-size:clamp(12px,calc(5.3vw - 5pt),16.33px);line-height:1.3}
 .daily-markers,.calendar-marker{color:var(--gold);font-size:11px}
 .daily-markers{margin-top:3px}.calendar-marker{line-height:1.15;white-space:nowrap}
-#pillar-actions{margin:8px 0}#pillar-chart,#pillar-note{font-size:.9rem}
 .action-recommend{margin:8px 0;padding:8px 10px;border-left:3px solid var(--gold)}
 .action-recommend strong{font-size:.9rem;color:var(--gold)}
 .action-options{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -644,13 +643,7 @@ License: SIL-1.1
 <section class="block" id="card-week" aria-labelledby="week-card-title"><button type="button" class="card-remove" id="remove-week" aria-label="今週の吉兆を非表示" hidden>✕</button><h2 id="week-card-title">今週の吉兆</h2>
 <p class="card-caption" id="week-card-range"></p><div id="week-card-list" class="week-card-list"></div>
 <div class="card-footer"><button type="button" class="card-reorder" id="reorder-week" aria-label="今週の吉兆の表示順を変更">⠿</button></div></section>
-<section class="block" id="card-pillars" aria-labelledby="pillars-title" hidden><button type="button" class="card-remove" id="remove-pillars" aria-label="四柱推命・金運を非表示" hidden>✕</button>
-<h2 id="pillars-title">四柱推命・金運</h2>
-<p id="pillar-chart" class="card-caption"></p><p id="pillar-today"></p>
-<div id="pillar-actions" class="actions" role="group" aria-label="四柱推命の目的"></div>
-<p id="pillar-hint" aria-live="polite"></p>
-<details><summary>判定の根拠 ▽</summary><p id="pillar-note"></p><small>日干と対象日の天干の関係を参考表示します。行動例は日干の五行を参考にした独自の提案です。命式全体や大運による鑑定は未対応です。星・方位には加点しません。</small></details>
-<div class="card-footer"><button type="button" class="card-reorder" id="reorder-pillars" aria-label="四柱推命・金運の表示順を変更">⠿</button></div></section>
+
 </div>
 <button type="button" class="edit-card-entry" id="edit-cards">カードを編集</button>
 <p class="sr-only" id="card-announcement" role="status" aria-live="polite"></p>
@@ -698,7 +691,6 @@ License: SIL-1.1
  <label><input id="show-direction" type="checkbox"> 方位メモを表示</label>
  <label><input id="show-longOuting" type="checkbox"> 長期外出方位を表示</label>
  <label><input id="show-week" type="checkbox"> 今週の吉兆を表示</label>
- <label><input id="show-pillars" type="checkbox"> 四柱推命・金運を表示</label>
  <button id="settings-edit-cards" type="button">差し替えモードを開く</button><p id="cards-status" role="status"></p>
 </section>
 <section class="settings-panel" id="settings-panel-theme" hidden>
@@ -711,9 +703,8 @@ License: SIL-1.1
  <small id="theme-status" role="status"></small>
 </section>
 <section class="settings-panel" id="settings-panel-birth" hidden>
- <label>生年月日 <input type="date" id="birth-input" min="1900-01-01" max="2027-12-31"></label>
+ <label>生年月日 <input type="text" id="birth-input" inputmode="numeric" autocomplete="bday" placeholder="例 19900615" maxlength="10" aria-describedby="birth-help"></label>
  <label id="birth-side-label" hidden>立春との前後 <select id="birth-side"><option value="">選択してください</option><option value="before">立春前</option><option value="after">立春後</option></select></label>
- <label>出生時刻（任意・日本時間） <input type="time" id="birth-time"></label><small>不明なら空欄のままで保存できます。</small>
  <p id="birth-help"></p><button id="birth-save" type="button">保存</button><p id="birth-status" role="status"></p>
 </section>
 
