@@ -538,10 +538,10 @@ body.card-editing .card-reorder {border:1px solid var(--gold);place-items:center
 .daily-deck-stage[data-motion-direction=past] > .daily-deck-back {z-index:2;}
 
 /* 方位の色面だけに透過グラデーションを適用する。 */
-#daily :is(#wedge,[data-motion-id=wedge]) {fill:url(#koun-glass-good);stroke:none;}
+#daily :is(#wedge,[data-motion-id=wedge]):is([data-fortune-glow=true],[data-fortune-glow=false]) {fill:url(#koun-glass-good);stroke:none;}
 #daily :is(#caution-wedge,[data-motion-id=caution-wedge]) {fill:url(#koun-glass-warn);stroke:none;stroke-dasharray:none;}
 #daily :is(#conditional-wedge,[data-motion-id=conditional-wedge]) {fill:url(#koun-glass-conditional);fill-opacity:1;stroke:none;}
-#daily :is(#radar-good,[data-motion-id=radar-good]) {fill:url(#koun-glass-good);fill-opacity:1;stroke:none;}
+#daily :is(#radar-good,[data-motion-id=radar-good]):is([data-fortune-glow=true],[data-fortune-glow=false]) {fill:url(#koun-glass-good);fill-opacity:1;stroke:none;}
 #daily :is(#radar-caution,[data-motion-id=radar-caution]) {fill:url(#koun-glass-warn);fill-opacity:1;stroke:none;}
 #daily :is(#radar-conditional,[data-motion-id=radar-conditional]) {fill:url(#koun-glass-conditional);fill-opacity:1;stroke:none;}
 .mini-compass .mini-good {fill:url(#koun-glass-good);stroke:none;}
