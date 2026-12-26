@@ -286,20 +286,20 @@ body :is(input:not([type=checkbox]),textarea,[contenteditable=true]) {
   transition:background-color .18s ease,border-color .18s ease,color .18s ease,scale .16s ease;
  }
  button:not(.card-reorder):not(.card-remove):not([disabled]):active {scale:.97;}
- dialog {
+ dialog:not(.favorite-dialog) {
   opacity:0;transform:translateY(14px) scale(.98);
   transition:opacity .25s cubic-bezier(.22,1,.36,1),
     transform .25s cubic-bezier(.22,1,.36,1),display .25s allow-discrete,overlay .25s allow-discrete;
  }
- dialog[open],#settings-sheet[open] {opacity:1;transform:none;animation:none;}
+ dialog:not(.favorite-dialog)[open],#settings-sheet[open] {opacity:1;transform:none;animation:none;}
  #settings-sheet {transform:translateY(24px);}
  #settings-sheet[open] {transform:none;}
- dialog::backdrop {opacity:0;transition:opacity .25s ease,display .25s allow-discrete,overlay .25s allow-discrete;}
- dialog[open]::backdrop {opacity:1;}
+ dialog:not(.favorite-dialog)::backdrop {opacity:0;transition:opacity .25s ease,display .25s allow-discrete,overlay .25s allow-discrete;}
+ dialog:not(.favorite-dialog)[open]::backdrop {opacity:1;}
  @starting-style {
-  dialog[open] {opacity:0;transform:translateY(14px) scale(.98);}
+  dialog:not(.favorite-dialog)[open] {opacity:0;transform:translateY(14px) scale(.98);}
   #settings-sheet[open] {transform:translateY(24px);}
-  dialog[open]::backdrop {opacity:0;}
+  dialog:not(.favorite-dialog)[open]::backdrop {opacity:0;}
  }
  details[open] > :not(summary) {animation:detail-reveal .22s cubic-bezier(.22,1,.36,1) both;}
 }
@@ -595,9 +595,11 @@ html {scrollbar-gutter:stable;}
 :root[data-theme=light] .favorite-tab{--tab-bg:rgba(255,252,244,.90);color:#795513;box-shadow:0 3px 14px #0002}
 .favorite-dialog{--slide:100%;position:fixed;inset:0 0 0 auto;margin:0;width:min(88vw,390px);max-width:none;height:100vh;height:100dvh;max-height:none;border:0;border-left:1px solid var(--line);border-radius:18px 0 0 18px;background:var(--panel);color:var(--txt);padding:max(20px,env(safe-area-inset-top,0px)) max(15px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) 15px;box-shadow:0 0 32px #0004;overflow-y:auto;overscroll-behavior:contain}
 .favorite-dialog[data-side=left]{--slide:-100%;inset:0 auto 0 0;border-left:0;border-right:1px solid var(--line);border-radius:0 18px 18px 0;padding-left:max(15px,env(safe-area-inset-left,0px));padding-right:15px}
-.favorite-dialog[open]{animation:favorite-slide-in .35s cubic-bezier(.2,.75,.25,1)}
+.favorite-dialog[open]:not(.favorite-closing){animation:favorite-slide-in .35s cubic-bezier(.2,.75,.25,1)}
 @keyframes favorite-slide-in{from{transform:translateX(var(--slide))}to{transform:translateX(0)}}
-.favorite-dialog::backdrop{background:#0007}
+.favorite-dialog{opacity:1;transform:none;transition:none}
+.favorite-dialog.favorite-closing{animation:none;transition:none}
+.favorite-dialog::backdrop{background:#0007;opacity:1;transition:none}
 .favorite-header,.favorite-list-header,.favorite-card-top,.favorite-card-actions,.favorite-sort{display:flex;align-items:center;gap:8px}
 .favorite-header,.favorite-list-header,.favorite-card-top{justify-content:space-between}
 .favorite-header h2{font:650 21px/1.35 var(--koun-mincho,serif);color:var(--gold)}
@@ -622,7 +624,7 @@ html {scrollbar-gutter:stable;}
 .favorite-memo-editor textarea{width:100%;min-height:64px;background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:8px;font:inherit;padding:6px;resize:vertical}
 .favorite-memo-editor button{display:block;margin:4px 0 0 auto;font-size:13px}
 #favorite-empty{font-size:14px;color:var(--soft)}
-@media(prefers-reduced-motion:reduce){.favorite-dialog[open]{animation:none}.favorite-tab{transition:none}}
+@media(prefers-reduced-motion:reduce){.favorite-dialog[open]:not(.favorite-closing){animation:none}.favorite-tab{transition:none}}
 
 /* お気に入りを読み解きカードの内側に配置する */
 .daily-favorite-action{display:flex;justify-content:flex-end;margin:2px 0 0}
@@ -638,9 +640,23 @@ html {scrollbar-gutter:stable;}
 .favorite-card-top .fortune-score{font-size:14px;color:var(--score-ink,var(--gold))}
 .favorite-card-body{display:grid;grid-template-columns:minmax(70px,36%) minmax(0,1fr);align-items:center;gap:8px}
 .favorite-card-open .favorite-ways{font-size:13px;line-height:1.55;color:var(--txt);overflow-wrap:anywhere}
-.favorite-mini .mini-compass{display:block;width:100%;max-width:105px;height:auto;margin:0 auto}
+.favorite-mini .mini-compass{display:block;width:85%;max-width:89.25px;height:auto;margin:0 auto}
 .favorite-list-header{gap:5px}
 .favorite-sort{margin-left:auto;gap:3px}
 .favorite-sort button{padding:3px 6px;min-width:0;font-size:11px}
 :root[data-theme=light] .favorite-method{color:#20282c}
 @media(max-width:340px){.favorite-card-body{grid-template-columns:minmax(60px,32%) minmax(0,1fr);gap:5px}}
+
+
+/* 日盤と時盤のカードをテーマに合わせて色分けする。 */
+.favorite-card[data-kind=day]{background:#e7f3fc;border-color:#aecfe4;--txt:#203442;--soft:#41596a;--line:#aecfe4;--gold:#785415;--l1:#465966;--l2:#235b87;--l3:#17634f;--l4:#80520d;--l5:#8b4108}
+.favorite-card[data-kind=hour]{background:#fff5d9;border-color:#e2cc89;--txt:#3b321d;--soft:#625337;--line:#e2cc89;--gold:#785415;--l1:#514b3e;--l2:#235b87;--l3:#17634f;--l4:#80520d;--l5:#8b4108}
+:root[data-theme=dark] .favorite-card[data-kind=day]{background:#20394b;border-color:#42657c;--txt:#e9f3fa;--soft:#c0d5e2;--line:#42657c;--gold:#f6d493;--l1:#c3cdd5;--l2:#a6cefb;--l3:#8de3cc;--l4:#f6d69e;--l5:#ffc369}
+:root[data-theme=dark] .favorite-card[data-kind=hour]{background:#403724;border-color:#70603e;--txt:#fff2d8;--soft:#e0cfad;--line:#70603e;--gold:#f6d493;--l1:#c3cdd5;--l2:#a6cefb;--l3:#8de3cc;--l4:#f6d69e;--l5:#ffc369}
+.favorite-card .fortune-score{color:var(--score-ink,var(--gold))}
+.favorite-card .fortune-score.lv1{color:var(--l1)}
+.favorite-card .fortune-score.lv2{color:var(--l2)}
+.favorite-card .fortune-score.lv3{color:var(--l3)}
+.favorite-card .fortune-score.lv4{color:var(--l4)}
+.favorite-card .fortune-score.lv5{color:var(--l5)}
+.favorite-card :is(button,textarea){color:var(--txt)}

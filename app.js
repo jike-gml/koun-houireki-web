@@ -1061,13 +1061,16 @@ function closeFavoritePanel(){
  if(favoriteClosing||!favoriteDialog.open)return;
  favoriteClosing=true;
  const finish=()=>{
+  favoriteDialog.classList.add('favorite-closing');
   favoriteDialog.close();favoriteClosing=false;
   if(!favoriteTab.hidden)favoriteTab.focus({preventScroll:true});
   else btn(screen==='daily'?'favorite-toggle':mode==='hours'?'hour-favorite':'month-favorite').focus({preventScroll:true});
  };
  if(typeof favoriteDialog.animate!=='function'||matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return;}
  const x=favoriteDialog.dataset.side==='left'?'-100%':'100%';
- const a=favoriteDialog.animate([{transform:'translateX(0)'},{transform:'translateX('+x+')'}],{duration:300,easing:'ease-in',fill:'forwards'});
+ const from=typeof getComputedStyle==='function'?getComputedStyle(favoriteDialog).transform:'none';
+ favoriteDialog.classList.add('favorite-closing');
+ const a=favoriteDialog.animate([{transform:from==='none'?'translateX(0)':from},{transform:'translateX('+x+')'}],{duration:300,easing:'ease-in',fill:'forwards'});
  a.onfinish=()=>{finish();a.cancel();};a.oncancel=()=>{if(favoriteClosing)finish();};
 }
 function openFavoritePanel(){
@@ -1079,7 +1082,7 @@ function openFavoritePanel(){
 }
 function openFavorite(f         ){
  // 一覧を閉じてから対象の日時を表示する。
- if(favoriteDialog.open)favoriteDialog.close();
+ if(favoriteDialog.open){favoriteDialog.classList.add('favorite-closing');favoriteDialog.close();}
  favoriteClosing=false;date=f.date;selectedHour=f.minute&&f.end?{date:f.date,minute:f.minute,end:f.end}:null;
  radar=false;setScreen('daily');
  if(typeof window!=='undefined')window.scrollTo?.({top:0,behavior:'instant'});
@@ -1094,7 +1097,7 @@ function renderFavoriteList(){
  text('favorite-empty',all.length?'この種類の登録はありません。':'保存した予定はありません。日付や時間帯の「♡ お気に入り」から登録できます。');
  for(const filter of ['all','day','hour']         )btn('favorite-filter-'+filter).setAttribute('aria-pressed',String(favoriteFilter===filter));
  for(const {f,r} of items){
-  const card=document.createElement('article');card.className='favorite-card';
+  const card=document.createElement('article');card.className='favorite-card';card.dataset.kind=f.minute?'hour':'day';
   const open=document.createElement('button');open.type='button';open.className='favorite-card-open';
   const heading=document.createElement('strong');heading.className='favorite-date';
   heading.textContent=fmt(f.date)+(f.minute?'  '+f.minute+'〜'+f.end:'');
