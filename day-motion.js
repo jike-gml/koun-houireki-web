@@ -26,7 +26,7 @@ export function createDayTransition(stage            ,deck            ,date     
      matchMedia('(prefers-reduced-motion: reduce)').matches)return null;
   const rect=stage.getBoundingClientRect();
   const viewport=stage.ownerDocument?.documentElement.clientWidth||globalThis.innerWidth||rect.right;
-  const offset=direction>0?viewport-rect.left:-rect.right;
+  const offset=viewport-rect.left;
   const back=deck.cloneNode(true)               ;
   // SVG の参照先も複製し、表示中の方位盤と ID が衝突しないようにする。
   const nodes=[back,...Array.from(back.querySelectorAll('*'))];
@@ -64,7 +64,7 @@ export function createDayTransition(stage            ,deck            ,date     
    ?{duration:1000,easing:'linear',fill:'both'}
    :{duration:800,easing:'cubic-bezier(.25,.7,.25,1)',fill:'both'};
   try{
-   // 過去へ戻るときは、現在のカードを左へ送り、背面の前日を手前に出す。
+   // 過去へ戻るときは、現在のカードを右へ送り、背面の前日を手前に出す。
    let incoming          ;
    if(direction<0){
     animations.push(deck.animate([{transform:'scale(.96)',filter:'brightness(.85)'},{transform:'scale(1)',filter:'brightness(1)'}],timing));
