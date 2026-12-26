@@ -53,6 +53,8 @@ export function restoreProfile(value        ,today       )                      
                                                                                      
                                                                                                               
 export const directions             = ['北','北東','東','南東','南','南西','西','北西'];
+// 真北から時計回り。四正は30度、四隅は60度。
+export const directionBounds=[-15,15,75,105,165,195,255,285,345]         ;
 export const labels = ['','平穏','末吉','小吉','中吉','大吉'];
 export const stars = ['','一白水星','二黒土星','三碧木星','四緑木星','五黄土星','六白金星','七赤金星','八白土星','九紫火星'];
 const DAY = 86400000;
@@ -257,8 +259,7 @@ export function evaluateHour(birth       ,side          ,date       ,minute     
 export function directionAt(bearing       )           {
   if(!Number.isFinite(bearing))throw Error('方位角が無効です');
   const a=((bearing%360)+360)%360;
-  const bounds=[15,75,105,165,195,255,285,345];
-  const i=bounds.findIndex(n=>a<n);
+  const i=directionBounds.slice(1).findIndex(n=>a<n);
   return i<0?'北':directions[i];
 }
 export function coordinates(lat       ,lon       )         {

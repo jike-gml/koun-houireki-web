@@ -536,3 +536,24 @@ body.card-editing .card-reorder {border:1px solid var(--gold);place-items:center
  z-index:1;transform-origin:50% 0;
 }
 .daily-deck-stage[data-motion-direction=past] > .daily-deck-back {z-index:2;}
+
+/* 方位の色面だけに透過グラデーションを適用する。 */
+#daily :is(#wedge,[data-motion-id=wedge]) {fill:url(#koun-glass-good);stroke:none;}
+#daily :is(#caution-wedge,[data-motion-id=caution-wedge]) {fill:url(#koun-glass-warn);stroke:none;stroke-dasharray:none;}
+#daily :is(#conditional-wedge,[data-motion-id=conditional-wedge]) {fill:url(#koun-glass-conditional);fill-opacity:1;stroke:none;}
+#daily :is(#radar-good,[data-motion-id=radar-good]) {fill:url(#koun-glass-good);fill-opacity:1;stroke:none;}
+#daily :is(#radar-caution,[data-motion-id=radar-caution]) {fill:url(#koun-glass-warn);fill-opacity:1;stroke:none;}
+#daily :is(#radar-conditional,[data-motion-id=radar-conditional]) {fill:url(#koun-glass-conditional);fill-opacity:1;stroke:none;}
+.mini-compass .mini-good {fill:url(#koun-glass-good);stroke:none;}
+.mini-compass .mini-warn {fill:url(#koun-glass-warn);stroke:none;}
+.mini-compass .mini-conditional {fill:url(#koun-glass-conditional);stroke:none;}
+.radar-guides line {stroke:#9abdbb;stroke-opacity:.58;stroke-width:.8;vector-effect:non-scaling-stroke;}
+#map-overlay .map-direction-fill {pointer-events:none;}
+/* 色面の光だけをゆっくり変化させ、文字や地図は動かさない。 */
+@keyframes koun-glass-breath {0%,100% {opacity:.84;} 50% {opacity:1;}}
+#daily :is(#wedge,[data-motion-id=wedge],#radar-good,[data-motion-id=radar-good])[data-fortune-glow=true] {
+ animation:koun-glass-breath 6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion:reduce) {
+ #daily :is(#wedge,[data-motion-id=wedge],#radar-good,[data-motion-id=radar-good])[data-fortune-glow=true] {animation:none;}
+}

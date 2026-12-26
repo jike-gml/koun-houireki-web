@@ -1,4 +1,4 @@
-import {bearingDistance,directionAt,coordinates,directions} from './engine.js';
+import {bearingDistance,directionAt,coordinates,directions,directionBounds} from './engine.js';
                                                 
                                    
 const limit=85.05112878;
@@ -97,13 +97,13 @@ export function initializeMap(getHome                    ,setHome               
    const q=screen(home,w,h);
    if(r&&!editing){
     // ホームが画面外にあっても、全ての画面端まで方位色を届かせる。
-    const bounds=[-15,15,75,105,165,195,255,285,345];
+    const bounds=directionBounds;
     const radius=mapCoverageRadius(q,w,h);
     const xy=(a       )=>[q.x+radius*Math.sin(a*Math.PI/180),q.y-radius*Math.cos(a*Math.PI/180)];
     for(let i=0;i<8;i++){
-     const d=directions[i],fill=d in r.caution?'#d65353':d in r.conditional?'#bf9148':d in r.good?'#16a278':'';
+     const d=directions[i],fill=d in r.caution?'url(#koun-glass-warn)':d in r.conditional?'url(#koun-glass-conditional)':d in r.good?'url(#koun-glass-good)':'';
      if(!fill)continue;
-     overlay.append(svg('path',{d:'M '+q.x+' '+q.y+' L '+xy(bounds[i]).join(' ')+' A '+radius+' '+radius+' 0 0 1 '+xy(bounds[i+1]).join(' ')+' Z',fill,'fill-opacity':'.30'}));
+     overlay.append(svg('path',{d:'M '+q.x+' '+q.y+' L '+xy(bounds[i]).join(' ')+' A '+radius+' '+radius+' 0 0 1 '+xy(bounds[i+1]).join(' ')+' Z',fill,'fill-opacity':'.8',class:'map-direction-fill'}));
     }
    }
    overlay.append(svg('circle',{cx:String(q.x),cy:String(q.y),r:'9',fill:'#285b97',stroke:'white','stroke-width':'2'}));

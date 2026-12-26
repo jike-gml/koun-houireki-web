@@ -2,7 +2,7 @@ import {seasonalInfo,twelveAction,seasonalAdvice,purposes,calendarMarkers,marker
 import {initializeRadar} from './radar.js';
 import {createDayTransition,createContentFade} from './day-motion.js';
 import {initializeMap} from './map.js';
-import {cardIds,validateCardLayout,restoreProfile,directions,labels,stars,ordinal,parseBirthInput,shift,jstDate,needsSide,birthStar,evaluateDay,evaluateLongOuting,evaluateHour,hourSegments,coordinates} from './engine.js';
+import {cardIds,validateCardLayout,restoreProfile,directions,directionBounds,labels,stars,ordinal,parseBirthInput,shift,jstDate,needsSide,birthStar,evaluateDay,evaluateLongOuting,evaluateHour,hourSegments,coordinates} from './engine.js';
                                                                                       
 
 const $=(id       )            =>{const el=document.getElementById(id);if(!el)throw Error('画面要素がありません');return el;};
@@ -95,7 +95,7 @@ const ns='http://www.w3.org/2000/svg';
 function svg(tag       ,attrs                      )            {
  const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);return el;
 }
-const angles=[-15,15,75,105,165,195,255,285,345];
+const angles=directionBounds;
 function wedge(cx       ,cy       ,r       ,i       )       {
  const a=angles[i]*Math.PI/180,b=angles[i+1]*Math.PI/180;
  return 'M'+cx+' '+cy+' L'+(cx+r*Math.sin(a))+' '+(cy-r*Math.cos(a))+' A'+r+' '+r+' 0 0 1 '+(cx+r*Math.sin(b))+' '+(cy-r*Math.cos(b))+' Z';
@@ -107,7 +107,7 @@ function mini(r            )           {
  const vertices=Array.from({length:8},(_,i)=>22.5+i*45);
  const point=(a       ,rad       )=>{const t=a*Math.PI/180;return (54+rad*Math.sin(t)).toFixed(2)+','+(61-rad*Math.cos(t)).toFixed(2);};
  const edge=(a       )=>point(a,45*Math.cos(Math.PI/8)/Math.cos((a-Math.round(a/45)*45)*Math.PI/180));
- const bounds=[-15,15,75,105,165,195,255,285,345];
+ const bounds=directionBounds;
  const outline=vertices.map(a=>point(a,45)).join(' ');
  el.append(svg('polygon',{class:'mini-face',points:outline}));
  if(r)for(let i=0;i<8;i++){
@@ -155,7 +155,20 @@ function reasonCopy(r       )        {
  });
  return stars[r.honmei]+'／'+boards+'。\n'+lines.join('\n');
 }
+// 方位の境界は着色の有無にかかわらず表示する。
+function drawDirectionGuides(){
+ const main=$('guides'),radar=$('radar-guides');
+ main.replaceChildren();radar.replaceChildren();
+ for(const angle of directionBounds.slice(0,8)){
+  const a=angle*Math.PI/180;
+  // 正八角形の外周と境界線の交点。
+  const r=70*Math.cos(Math.PI/8)/Math.cos((angle-Math.round(angle/45)*45)*Math.PI/180);
+  main.append(svg('line',{x1:'120',y1:'102',x2:String(120+r*Math.sin(a)),y2:String(102-r*Math.cos(a))}));
+  radar.append(svg('line',{x1:'150',y1:'150',x2:String(150+180*Math.sin(a)),y2:String(150-180*Math.cos(a))}));
+ }
+}
 function draw(r            ){
+ drawDirectionGuides();
  const good=r?list(r.good):'未設定',warn=r?list(r.caution):'未設定';
  text('best','吉方位：'+good);text('care','注意：'+warn);
  text('radar-best','吉方位：'+good);text('radar-warn','注意：'+warn);
@@ -170,9 +183,7 @@ function draw(r            ){
  if(r){
   const paths=(cx       ,cy       ,rad       ,group       )=>directions.map((d,i)=>d in group?wedge(cx,cy,rad,i):'').join(' ');
   $('wedge').setAttribute('d',paths(120,102,120,r.good));
-  $('wedge').style.fill='#408d74';
   $('caution-wedge').setAttribute('d',paths(120,102,120,r.caution));
-  $('caution-wedge').style.fill='#ab5654';
   $('radar-good').setAttribute('d',paths(150,150,180,r.good));
   $('radar-caution').setAttribute('d',paths(150,150,180,r.caution));
   $('conditional-wedge').setAttribute('d',paths(120,102,120,r.conditional));
