@@ -1100,18 +1100,21 @@ function renderFavoriteList(){
   const card=document.createElement('article');card.className='favorite-card';card.dataset.kind=f.minute?'hour':'day';
   const open=document.createElement('button');open.type='button';open.className='favorite-card-open';
   const heading=document.createElement('strong');heading.className='favorite-date';
-  heading.textContent=fmt(f.date)+(f.minute?'  '+f.minute+'〜'+f.end:'');
+  heading.textContent=fmt(f.date);
+  const dateBlock=document.createElement('span');dateBlock.className='favorite-date-block';dateBlock.append(heading);
+  if(f.minute){const time=document.createElement('span');time.className='favorite-time';time.textContent=f.minute+'〜'+f.end;dateBlock.append(time);}
+  const header=document.createElement('span');header.className='favorite-card-heading';
   const top=document.createElement('span');top.className='favorite-card-top';
-  const method=document.createElement('span');method.className='favorite-method';method.textContent=f.minute?'年月日盤・時盤':'日盤';
+  const method=document.createElement('span');method.className='favorite-method';method.textContent=f.minute?'月日時盤':'日盤';
   const score=document.createElement('span');score.className='fortune-score lv'+(r?.score??1);score.textContent=r?'★'+r.score+' '+labels[r.score]:'未設定';
-  top.append(method,score);
+  top.append(method,score);header.append(dateBlock,top);
   const body=document.createElement('span');body.className='favorite-card-body';
   const miniSlot=document.createElement('span');miniSlot.className='favorite-mini';
   if(r)miniSlot.append(mini(r));
   const info=document.createElement('span');info.className='favorite-ways';
   info.textContent=r?'吉方位：'+list(r.good)+' ／ 注意：'+list(r.caution)+(Object.keys(r.conditional).length?' ／ 条件付き：'+list(r.conditional):''):'生年月日を設定すると運勢を表示します。';
   body.append(miniSlot,info);
-  open.append(heading,top,body);open.onclick=()=>openFavorite(f);
+  open.append(header,body);open.onclick=()=>openFavorite(f);
   card.append(open);
   if(f.memo){const memo=document.createElement('p');memo.className='favorite-memo';memo.textContent=f.memo;card.append(memo);}
   const actions=document.createElement('div');actions.className='favorite-card-actions';

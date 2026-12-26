@@ -640,7 +640,7 @@ html {scrollbar-gutter:stable;}
 .favorite-card-top .fortune-score{font-size:14px;color:var(--score-ink,var(--gold))}
 .favorite-card-body{display:grid;grid-template-columns:minmax(70px,36%) minmax(0,1fr);align-items:center;gap:8px}
 .favorite-card-open .favorite-ways{font-size:13px;line-height:1.55;color:var(--txt);overflow-wrap:anywhere}
-.favorite-mini .mini-compass{display:block;width:85%;max-width:89.25px;height:auto;margin:0 auto}
+.favorite-mini .mini-compass{display:block;width:76.5%;max-width:80.325px;height:auto;margin:0 auto}
 .favorite-list-header{gap:5px}
 .favorite-sort{margin-left:auto;gap:3px}
 .favorite-sort button{padding:3px 6px;min-width:0;font-size:11px}
@@ -660,3 +660,12 @@ html {scrollbar-gutter:stable;}
 .favorite-card .fortune-score.lv4{color:var(--l4)}
 .favorite-card .fortune-score.lv5{color:var(--l5)}
 .favorite-card :is(button,textarea){color:var(--txt)}
+
+
+/* お気に入りの日付と盤種を同じ行にまとめ、時間は日付の下に置く。 */
+.favorite-card-open .favorite-card-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:4px 8px;flex-wrap:wrap}
+.favorite-card-open .favorite-date-block{display:flex;flex-direction:column;gap:2px;min-width:0}
+.favorite-card-open .favorite-time{font-size:16px;line-height:1.4;font-weight:650;color:var(--txt)}
+.favorite-card-open .favorite-card-top{margin-left:auto;gap:4px;flex-wrap:nowrap;white-space:nowrap}
+.favorite-card-open .favorite-method{font-size:11px}
+.favorite-card-open .favorite-card-top .fortune-score{font-size:13px}
