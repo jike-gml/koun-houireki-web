@@ -275,3 +275,33 @@ export function bearingDistance(a                        ,b                     
   const bearing=(Math.atan2(Math.sin(dl)*Math.cos(q),Math.cos(p)*Math.sin(q)-Math.sin(p)*Math.cos(q)*Math.cos(dl))/r+360)%360;
   return {bearing,km};
 }
+
+                                
+                                                                                               
+  
+// 各日から最高評価の時間帯を一つ選び、5日間の上位候補を返す。
+export function hourRecommendations(birth       ,side          ,dates         )                      {
+  const slots=[[0,60],...Array.from({length:11},(_,i)=>[60+i*120,180+i*120]),[1380,1440]];
+                                                                        
+  const compare=(a          ,b          )=>b.score-a.score||b.strength-a.strength||
+    a.caution.length-b.caution.length||Number(b.daytime)-Number(a.daytime)||
+    a.date.localeCompare(b.date)||a.minute.localeCompare(b.minute);
+  const daily            =[];
+  for(const date of [...new Set(dates)]){
+    let best               =null;
+    for(const [start,end] of slots){
+      const cuts=hourSegments(date,start,end);
+      for(let i=0;i<cuts.length-1;i++){
+        const minute=cuts[i],until=cuts[i+1],r=evaluateHour(birth,side,date,minute);
+        if(!Object.keys(r.good).length)continue;
+        const dirs=directions.filter(d=>r.good[d]===r.score);
+        const c          ={date,minute,end:until,score:r.score,directions:dirs,
+          caution:directions.filter(d=>d in r.caution),daytime:minute>='07:00'&&until<='21:00',
+          strength:dirs.length};
+        if(!best||compare(c,best)<0)best=c;
+      }
+    }
+    if(best)daily.push(best);
+  }
+  return daily.sort(compare).slice(0,3).map(({daytime,strength,...c})=>c);
+}

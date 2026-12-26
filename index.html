@@ -682,6 +682,11 @@ License: SIL-1.1
 <div id="calendar-hours" hidden>
 <div class="monthHead"><h2 id="hours-period" tabindex="0" aria-describedby="calendar-swipe-help" aria-live="polite"></h2><small>時盤 · 日本時間</small></div>
 
+<section class="hour-recommendations" aria-labelledby="hour-recommendation-title">
+<h3 id="hour-recommendation-title">5日間のおすすめ時間帯</h3>
+<p id="hour-recommendation-note"></p>
+<div id="hour-recommendation-list" class="hour-recommendation-list"></div>
+</section>
 <div class="hour-scroll" id="hour-scroll" tabindex="0" aria-label="時間帯カレンダー" aria-describedby="hour-note"><table class="hour-table" id="hour-table" aria-label="5日間の時間帯別運勢"><colgroup><col id="hour-time-col"><col span="7"></colgroup><thead id="hour-head"></thead><tbody id="hour-body"></tbody></table></div>
 <div aria-live="polite" aria-atomic="true"><button class="hour-detail cal-detail-action" id="hour-open" type="button"><span class="mini-slot" id="hour-mini-compass"></span><span class="cal-detail-copy"><small id="hour-detail-when"></small><strong id="hour-detail-rating"></strong><span id="hour-detail-copy" class="week-copy"></span><span class="detail-link">大きく表示 〉</span></span></button></div>
 <p id="hour-note">左右にスワイプすると1日ずつ移動します。上下にスクロールすると他の時間帯を、マスをタップすると読み解きを確認できます。</p>
@@ -761,7 +766,7 @@ License: SIL-1.1
  <div class="calendar-help-items">
   <section id="calendar-help-month"><h3>月間</h3><p>☆の数字は運レベルです。日付を押すと表の下に説明が出ます。その説明を押すとメイン画面へ。白い枠は今日、金色に光る枠は☆4・☆5です。</p></section>
   <section id="calendar-help-week"><h3>週間</h3><p>日ごとの運レベル、吉方位と注意方位を縦に表示します。日付の枠を押すとメイン画面へ。</p></section>
-  <section id="calendar-help-hours"><h3>5日間・時間帯</h3><p>表を左右にスワイプすると1日ずつ移動し、上下に動かすと別の時間帯が見られます。マスを押すと表の下に説明が出ます。「-」は☆1の平穏、「—」は未設定です。</p></section>
+  <section id="calendar-help-hours"><h3>5日間・時間帯</h3><p>上部に各日のおすすめ時間帯を表示します。左右にスワイプすると1日ずつ移動し、上下に動かすと別の時間帯が見られます。マスを押すと表の下に説明が出ます。「-」は☆1の平穏、「—」は未設定です。</p></section>
  </div>
  <p class="calendar-help-note">星は占い上の目安です。利益や当せんの確率を示すものではありません。</p>
 </dialog>

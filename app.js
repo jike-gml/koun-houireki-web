@@ -2,7 +2,7 @@ import {seasonalInfo,twelveAction,seasonalAdvice,purposes,calendarMarkers,marker
 import {initializeRadar} from './radar.js';
 import {createDayTransition,createContentFade} from './day-motion.js';
 import {initializeMap} from './map.js';
-import {cardIds,validateCardLayout,restoreProfile,directions,directionBounds,labels,stars,ordinal,parseBirthInput,shift,jstDate,needsSide,birthStar,evaluateDay,evaluateLongOuting,evaluateHour,hourSegments,coordinates} from './engine.js';
+import {cardIds,validateCardLayout,restoreProfile,directions,directionBounds,labels,stars,ordinal,parseBirthInput,shift,jstDate,needsSide,birthStar,evaluateDay,evaluateLongOuting,evaluateHour,hourSegments,hourRecommendations,coordinates} from './engine.js';
                                                                                       
 
 const $=(id       )            =>{const el=document.getElementById(id);if(!el)throw Error('画面要素がありません');return el;};
@@ -456,11 +456,30 @@ function hourMove(n       ){
  };
  requestAnimationFrame(frame);
 }
+function renderHourRecommendations(days         ){
+ const listEl=$('hour-recommendation-list');listEl.replaceChildren();
+ let candidates                                       =[];
+ try{if(profile.birth)candidates=hourRecommendations(profile.birth,profile.side,days);}catch{}
+ text('hour-recommendation-note',!profile.birth?'生年月日を設定すると候補を表示します。':
+  candidates.length?'各日から上位の時間帯を1件ずつ表示します。':'この5日間に吉方位の候補はありません。');
+ for(const c of candidates){
+  const b=document.createElement('button');b.type='button';b.className='hour-recommendation';
+  const when=document.createElement('span'),score=document.createElement('strong'),waysEl=document.createElement('span');
+  when.className='recommendation-when';when.textContent=fmt(c.date)+' '+c.minute+'〜'+c.end;
+  score.className='fortune-score s'+c.score;score.textContent='☆'+c.score;
+  waysEl.className='recommendation-ways';waysEl.textContent='吉 '+c.directions.join('・')+
+   (c.caution.length?' ／ 注意 '+c.caution.join('・'):'');
+  b.append(when,score,waysEl);
+  b.onclick=()=>{date=c.date;selectedHour={date:c.date,minute:c.minute,end:c.end};setScreen('daily');};
+  listEl.append(b);
+ }
+}
 function renderHours(keepScroll=false,entered            =null){
  if(hoursStart<min)hoursStart=min;
  if(!inRange(shift(hoursStart,4)))hoursStart=shift(max,-4);
  const days=Array.from({length:5},(_,i)=>shift(hoursStart,i));
  const track=[shift(hoursStart,-1),...days,shift(hoursStart,5)];
+ renderHourRecommendations(days);
  const scrollTop=keepScroll?hourView.scrollTop:0;
  text('hours-period',dateRange(days[0],days[4]));
  const head=$('hour-head'),body=$('hour-body');head.replaceChildren();body.replaceChildren();
@@ -493,7 +512,7 @@ function renderHours(keepScroll=false,entered            =null){
     let r            =null;try{if(profile.birth)r=evaluateHour(profile.birth,profile.side,d,minute);}catch{}
     const b=document.createElement('button');b.type='button';b.dataset.fortuneFive=String(r?.score===5);
     const score=document.createElement('span');score.className='hour-level s'+(r?.score||1);score.textContent=r?(r.score===1?'-':'☆'+r.score):'—';b.classList.toggle('hour-quiet',!!r&&r.score===1);b.append(score);
-    const dir=document.createElement('span');dir.className='hour-dir';dir.textContent=r&&r.score>1?(directions.find(d=>d in r.good)||''):'';b.append(dir);
+    const dir=document.createElement('span');dir.className='hour-dir';dir.textContent=r&&r.score>1?(directions.find(d=>r .good[d]===r .score)||''):'';b.append(dir);
     b.setAttribute('aria-label',fmt(d)+' '+minute+'〜'+until+' '+(r?(r.score===1?'平穏':'☆'+r.score)+' 吉 '+list(r.good)+' 注意 '+list(r.caution):'未設定'));
     b.setAttribute('aria-pressed',String(hourChoice?.date===d&&hourChoice.minute===minute));
     if(!days.includes(d))b.tabIndex=-1;

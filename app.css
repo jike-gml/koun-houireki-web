@@ -557,3 +557,17 @@ body.card-editing .card-reorder {border:1px solid var(--gold);place-items:center
 @media (prefers-reduced-motion:reduce) {
  #daily :is(#wedge,[data-motion-id=wedge],#radar-good,[data-motion-id=radar-good])[data-fortune-glow=true] {animation:none;}
 }
+
+/* 時間帯表の縦幅を広げ、候補を先に確認できるようにする。 */
+#calendar .hour-scroll {max-height:465px;}
+#calendar .hour-table td button {min-height:69px;}
+.hour-recommendations {margin:10px 0 12px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--panel);}
+.hour-recommendations h3 {font-size:16px;margin:0 0 3px;color:var(--txt);}
+#hour-recommendation-note {font-size:12px;color:var(--soft);line-height:1.5;margin:0 0 6px;}
+.hour-recommendation-list {display:grid;gap:5px;}
+#calendar .hour-recommendation {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;
+ text-align:left;align-items:center;width:100%;min-height:44px;padding:7px 9px;
+ border:1px solid var(--line);border-radius:8px;background:transparent;}
+.recommendation-when {font-size:13px;font-weight:650;color:var(--txt);}
+.hour-recommendation .fortune-score {color:var(--score-ink,var(--gold));white-space:nowrap;}
+.recommendation-ways {grid-column:1 / -1;font-size:12px;color:var(--soft);line-height:1.4;}
