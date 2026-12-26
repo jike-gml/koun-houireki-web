@@ -571,3 +571,11 @@ body.card-editing .card-reorder {border:1px solid var(--gold);place-items:center
 .recommendation-when {font-size:13px;font-weight:650;color:var(--txt);}
 .hour-recommendation .fortune-score {color:var(--score-ink,var(--gold));white-space:nowrap;}
 .recommendation-ways {grid-column:1 / -1;font-size:12px;color:var(--soft);line-height:1.4;}
+
+/* 両画面でヘッダーの高さと境界線の位置を揃える。 */
+html {scrollbar-gutter:stable;}
+.mast:has(#settings-open) {position:relative;min-height:54px;}
+/* 切り替えボタンの領域を確保し、カレンダーでは案内ボタンだけ表示する。 */
+.mast #header-modes[hidden] {display:grid!important;visibility:hidden;pointer-events:none;}
+.mast #calendar-help-open {position:absolute;inset-inline-end:0;bottom:7px;margin:0;}
+.screen {overflow-anchor:none;}

@@ -73,7 +73,7 @@ function enterMotion(el            ,direction=0,stationary=false,vertical=4,dura
  activeMotion.get(el)?.cancel();
  const frames=stationary?[{opacity:.65},{opacity:1}]:[
   {opacity:.65,transform:'translate3d('+(direction*12)+'px, '+vertical+'px, 0)'+(scale?' scale(.99)':'')},
-  {opacity:1,transform:'translate3d(0, 0, 0) scale(1)'}
+  {opacity:1,transform:'translate3d(0, 0, 0)'+(scale?' scale(1)':'')}
  ];
  const animation=el.animate(frames,{duration,easing:'cubic-bezier(.22, 1, .36, 1)'});
  activeMotion.set(el,animation);
@@ -199,7 +199,11 @@ function setScreen(s                   ){
  if(s!=='daily'){dayTransition.cancel();radarFade.cancel();}
  screen=s;selected=null;if(s==='calendar'){period=date.slice(0,7);weekStart=date;hoursStart=date;hourChoice=null;}
  render();
- if(previous!==s)enterMotion($(s),s==='calendar'?1:-1,false,0,800,true);
+ if(previous!==s){
+  activeMotion.get($(previous))?.cancel();
+  if(typeof window!=='undefined')window.scrollTo?.({top:0,behavior:'instant'});
+  enterMotion($(s),s==='calendar'?1:-1,false,0,800,false);
+ }
 }
 function openDay(d       ){
  if(!inRange(d))return;
@@ -207,7 +211,6 @@ function openDay(d       ){
  selectedHour=null;date=d;
  if(fromCalendar)radar=false;
  setScreen('daily');
- if(fromCalendar&&typeof window!=='undefined')window.scrollTo?.({top:0,behavior:'instant'});
 }
 const dayTransition=createDayTransition($('daily-deck-stage'),$('daily-deck'),$('date'));
 // 地図、カードの枠、操作ボタンにはアニメーションを適用しない。
