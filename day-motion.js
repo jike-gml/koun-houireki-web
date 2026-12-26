@@ -48,13 +48,14 @@ export function createDayTransition(stage            ,deck            ,date     
   update();
   stage.append(back);dateParent.append(oldDate);
   stage.dataset.transitioning='true';
+  if(direction<0)stage.dataset.motionDirection='past';
   const animations            =[];
   let done=false,keep=!interactive,frame=0,progress=0,settling=false;
   const cleanup=()=>{
    if(done)return;done=true;
    if(frame)cancelAnimationFrame(frame);
    for(const a of animations){a.onfinish=null;a.oncancel=null;a.cancel();}
-   back.remove();oldDate.remove();delete stage.dataset.transitioning;
+   back.remove();oldDate.remove();delete stage.dataset.transitioning;delete stage.dataset.motionDirection;
    if(stop===cleanup)stop=null;
    if(!keep)restore?.();
   };
@@ -63,8 +64,15 @@ export function createDayTransition(stage            ,deck            ,date     
    ?{duration:1000,easing:'linear',fill:'both'}
    :{duration:800,easing:'cubic-bezier(.25,.7,.25,1)',fill:'both'};
   try{
-   animations.push(back.animate([{transform:'scale(1)',filter:'brightness(1)'},{transform:'scale(.96)',filter:'brightness(.85)'}],timing));
-   const incoming=deck.animate([{transform:'translateX('+offset+'px)',opacity:1},{transform:'translateX(0)',opacity:1}],timing);
+   // 過去へ戻るときは、現在のカードを左へ送り、背面の前日を手前に出す。
+   let incoming          ;
+   if(direction<0){
+    animations.push(deck.animate([{transform:'scale(.96)',filter:'brightness(.85)'},{transform:'scale(1)',filter:'brightness(1)'}],timing));
+    incoming=back.animate([{transform:'translateX(0)'},{transform:'translateX('+offset+'px)'}],timing);
+   }else{
+    animations.push(back.animate([{transform:'scale(1)',filter:'brightness(1)'},{transform:'scale(.96)',filter:'brightness(.85)'}],timing));
+    incoming=deck.animate([{transform:'translateX('+offset+'px)',opacity:1},{transform:'translateX(0)',opacity:1}],timing);
+   }
    animations.push(incoming,date.animate([{opacity:0},{opacity:1}],timing),
     oldDate.animate([{opacity:1},{opacity:0}],timing));
    if(!interactive){

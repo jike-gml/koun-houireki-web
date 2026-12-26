@@ -529,3 +529,10 @@ body.card-editing .card-reorder {border:1px solid var(--gold);place-items:center
 
 /* SVG の参照先は複製内のグラデーションを使用する。 */
 .daily-deck-back .radar-back {--radar-back-fill:url(#previous-day-radar-bg);}
+
+
+/* 過去へ戻るときは現在の複製を上に置き、前日を背面から表示する。 */
+.daily-deck-stage[data-motion-direction=past] > .daily-deck:not(.daily-deck-back) {
+ z-index:1;transform-origin:50% 0;
+}
+.daily-deck-stage[data-motion-direction=past] > .daily-deck-back {z-index:2;}
