@@ -64,13 +64,13 @@ export function createDayTransition(stage            ,deck            ,date     
    ?{duration:1000,easing:'linear',fill:'both'}
    :{duration:800,easing:'cubic-bezier(.25,.7,.25,1)',fill:'both'};
   try{
-   // 背面のカードは下へ4px沈み、手前に出るときに元の位置へ戻る。
+   // 背面のカードは下へ8px沈み、手前に出るときに元の位置へ戻る。
    let incoming          ;
    if(direction<0){
-    animations.push(deck.animate([{transform:'translateY(4px) scale(.96)',filter:'brightness(.85)'},{transform:'scale(1)',filter:'brightness(1)'}],timing));
+    animations.push(deck.animate([{transform:'translateY(8px) scale(.96)',filter:'brightness(.85)'},{transform:'scale(1)',filter:'brightness(1)'}],timing));
     incoming=back.animate([{transform:'translateX(0)'},{transform:'translateX('+offset+'px)'}],timing);
    }else{
-    animations.push(back.animate([{transform:'scale(1)',filter:'brightness(1)'},{transform:'translateY(4px) scale(.96)',filter:'brightness(.85)'}],timing));
+    animations.push(back.animate([{transform:'scale(1)',filter:'brightness(1)'},{transform:'translateY(8px) scale(.96)',filter:'brightness(.85)'}],timing));
     incoming=deck.animate([{transform:'translateX('+offset+'px)',opacity:1},{transform:'translateX(0)',opacity:1}],timing);
    }
    animations.push(incoming,date.animate([{opacity:0},{opacity:1}],timing),

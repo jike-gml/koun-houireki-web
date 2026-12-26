@@ -68,14 +68,14 @@ let mapController                                      =null;
 let radarController                                        =null;
 // 操作時だけ再生し、再操作では前の動きを止める。
 const activeMotion=new WeakMap                       ();
-function enterMotion(el            ,direction=0,stationary=false,vertical=4){
+function enterMotion(el            ,direction=0,stationary=false,vertical=4,duration=270,scale=!!vertical){
  if(typeof el.animate!=='function'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  activeMotion.get(el)?.cancel();
  const frames=stationary?[{opacity:.65},{opacity:1}]:[
-  {opacity:.65,transform:'translate3d('+(direction*12)+'px, '+vertical+'px, 0)'+(vertical?' scale(.99)':'')},
+  {opacity:.65,transform:'translate3d('+(direction*12)+'px, '+vertical+'px, 0)'+(scale?' scale(.99)':'')},
   {opacity:1,transform:'translate3d(0, 0, 0) scale(1)'}
  ];
- const animation=el.animate(frames,{duration:270,easing:'cubic-bezier(.22, 1, .36, 1)'});
+ const animation=el.animate(frames,{duration,easing:'cubic-bezier(.22, 1, .36, 1)'});
  activeMotion.set(el,animation);
  animation.onfinish=()=>{if(activeMotion.get(el)===animation)activeMotion.delete(el);};
 }
@@ -199,7 +199,7 @@ function setScreen(s                   ){
  if(s!=='daily'){dayTransition.cancel();radarFade.cancel();}
  screen=s;selected=null;if(s==='calendar'){period=date.slice(0,7);weekStart=date;hoursStart=date;hourChoice=null;}
  render();
- if(previous!==s)enterMotion($(s),s==='calendar'?1:-1);
+ if(previous!==s)enterMotion($(s),s==='calendar'?1:-1,false,0,800,true);
 }
 function openDay(d       ){
  if(!inRange(d))return;
