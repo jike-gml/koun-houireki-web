@@ -2,8 +2,8 @@ import {seasonalInfo,twelveAction,seasonalAdvice,purposes,calendarMarkers,marker
 import {initializeRadar} from './radar.js';
 import {createDayTransition,createContentFade} from './day-motion.js';
 import {initializeMap} from './map.js';
-import {cardIds,validateCardLayout,restoreProfile,directions,directionBounds,labels,stars,ordinal,parseBirthInput,shift,jstDate,needsSide,birthStar,evaluateDay,evaluateLongOuting,evaluateHour,hourSegments,hourRecommendations,coordinates} from './engine.js';
-                                                                                      
+import {cardIds,validateCardLayout,validateFavorites,validateFavoriteDock,favoriteKey,restoreProfile,directions,directionBounds,labels,stars,ordinal,parseBirthInput,shift,jstDate,needsSide,birthStar,evaluateDay,evaluateLongOuting,evaluateHour,hourSegments,hourRecommendations,coordinates} from './engine.js';
+                                                                                                            
 
 const $=(id       )            =>{const el=document.getElementById(id);if(!el)throw Error('画面要素がありません');return el;};
 const input=(id       )                 =>$(id)                    ;
@@ -20,7 +20,9 @@ function validateProfile(v        )         {
  if(p.cardOrder!==undefined&&!['omen-first','action-first'].includes(p.cardOrder))throw Error('表示順が無効です');
  if(p.cardLayout!==undefined)validateCardLayout(p.cardLayout);
  if(p.home&&(!coordinates(p.home.lat,p.home.lon)))throw Error('自宅座標が無効です');
- return {birth:p.birth,side:p.side,theme:p.theme,...(p.cardLayout?{cardLayout:validateCardLayout(p.cardLayout)}:{}),...(p.cardOrder?{cardOrder:p.cardOrder}:{}),...(p.home?{home:{lat:p.home.lat,lon:p.home.lon}}:{})};
+ return {birth:p.birth,side:p.side,theme:p.theme,...(p.cardLayout?{cardLayout:validateCardLayout(p.cardLayout)}:{}),...(p.cardOrder?{cardOrder:p.cardOrder}:{}),...(p.home?{home:{lat:p.home.lat,lon:p.home.lon}}:{}),
+  ...(p.favorites!==undefined?{favorites:validateFavorites(p.favorites)}:{}),
+  ...(p.favoriteDock!==undefined?{favoriteDock:validateFavoriteDock(p.favoriteDock)}:{})};
 }
 let profile        ={...defaults};
 const storageNotice=$('storage-notice');
@@ -246,6 +248,7 @@ function renderDaily(){
   text('main-hour-rating',r?'★'.repeat(r.score)+' '+labels[r.score]:'未設定');
   text('main-hour-copy',r?'吉方位：'+list(r.good)+' ／ 条件付き：'+list(r.conditional)+' ／ 注意方位：'+list(r.caution):'生年月日を設定してください。');
  }
+ updateFavoriteControls();
  const actualToday=jstDate(),isToday=date===actualToday,stamp=$('today-label');
  text('date',fmt(date));stamp.hidden=false;stamp.className=isToday?'today-tag':'today-date';
  stamp.textContent=isToday?'今日':'今日：'+fmt(actualToday);
@@ -350,6 +353,7 @@ function renderActions(){
  });renderActionCopy(result(date));
 }
 function calendarPreview(){
+ updateFavoriteControls();
  const r=selected?result(selected):null;
  $('month-empty').hidden=!!selected;$('month-open').hidden=!selected;
  btn('month-open').disabled=!!r&&Object.keys(r.good).length===0;
@@ -474,7 +478,12 @@ function renderHourRecommendations(days         ){
    (c.caution.length?' ／ 注意 '+c.caution.join('・'):'');
   b.append(when,score,waysEl);
   b.onclick=()=>{date=c.date;selectedHour={date:c.date,minute:c.minute,end:c.end};setScreen('daily');};
-  listEl.append(b);
+  const row=document.createElement('div');row.className='hour-recommendation-row';
+  const star=document.createElement('button');star.type='button';star.className='favorite-small';
+  setFavoriteButton(star,{date:c.date,minute:c.minute,end:c.end});
+  star.textContent=hasFavorite(c)?'★':'☆';
+  star.onclick=()=>toggleFavorite({date:c.date,minute:c.minute,end:c.end});
+  row.append(b,star);listEl.append(row);
  }
 }
 function renderHours(keepScroll=false,entered            =null){
@@ -535,7 +544,7 @@ function renderHours(keepScroll=false,entered            =null){
   if(r)ways($('hour-detail-copy'),r);else text('hour-detail-copy','生年月日を設定してください。');
   if(r)$('hour-mini-compass').append(mini(r));
  }
- positionHourTrack();hourView.scrollTop=scrollTop;
+ updateFavoriteControls();positionHourTrack();hourView.scrollTop=scrollTop;
 }
 btn('hour-open').onclick=()=>{
  if(!hourChoice)return;
@@ -555,6 +564,7 @@ function render(){
  btn('today').setAttribute('aria-pressed',String(!cal));btn('cal').setAttribute('aria-pressed',String(cal));
  mapController?.sync(!cal&&radar);
  if(cal)renderCalendar();else renderDaily();
+ updateFavoriteControls();
 }
 // 日付矢印は押下直後から短く色を残す。
 const arrowFlashTimers=new WeakMap                                           ();
@@ -750,7 +760,7 @@ btn('backup-export').onclick=()=>{
  text('backup-status','書き出しを開始しました');
 };
 btn('backup-restore').onclick=async()=>{
- try{const file=input('backup-file').files?.[0];if(!file||file.size>100000)throw Error('有効なバックアップを選んでください');
+ try{const file=input('backup-file').files?.[0];if(!file||file.size>1000000)throw Error('有効なバックアップを選んでください');
   const p=validateProfile(JSON.parse(await file.text()));
   if(!confirm('現在の設定をバックアップの内容で置き換えますか？'))return;
   save(p);text('backup-status','復元しました');
@@ -1002,6 +1012,165 @@ document.addEventListener?.('keydown',e=>{
  const i=controls.indexOf(document.activeElement               );
  e.preventDefault();controls[(i+(e.shiftKey?-1:1)+controls.length)%controls.length].focus();
 });
+// お気に入りは日付と時間帯を区別して端末内に保存する。
+const favoriteDialog=$('favorite-dialog')                     ;
+const favoriteTab=btn('favorite-tab');
+let favoriteSort               ='date',favoriteClosing=false;
+const currentFavorite=()         =>selectedHour?{date,minute:selectedHour.minute,end:selectedHour.end}:{date};
+const favoriteItems=()=>profile.favorites??[];
+const hasFavorite=(f         )=>favoriteItems().some(x=>favoriteKey(x)===favoriteKey(f));
+function setFavoriteButton(b                  ,f         ){
+ const saved=hasFavorite(f);b.textContent=saved?'★ 登録済み':'☆ お気に入り';
+ b.setAttribute('aria-pressed',String(saved));
+ b.setAttribute('aria-label',fmt(f.date)+(f.minute?' '+f.minute+'〜'+f.end:'')+(saved?' のお気に入りを解除':' をお気に入りに登録'));
+}
+function dockPosition(){
+ const d=profile.favoriteDock??{side:'right',y:.45};
+ const h=window.innerHeight||800,lo=72,hi=Math.max(lo,h-96);
+ return {side:d.side,top:lo+d.y*(hi-lo)};
+}
+function placeFavoriteTab(side                      ,top        ){
+ const p=dockPosition();favoriteTab.dataset.side=side??p.side;
+ favoriteTab.style.top=(top??p.top)+'px';
+}
+function updateFavoriteControls(){
+ const main=btn('favorite-toggle');main.hidden=!inRange(date);setFavoriteButton(main,currentFavorite());
+ const month=btn('month-favorite');month.hidden=!selected||screen!=='calendar'||mode!=='month';
+ if(selected)setFavoriteButton(month,{date:selected});
+ const hour=btn('hour-favorite');hour.hidden=!hourChoice||screen!=='calendar'||mode!=='hours';
+ if(hourChoice)setFavoriteButton(hour,hourChoice);
+ favoriteTab.hidden=!favoriteItems().length;
+ if(!favoriteTab.hidden)placeFavoriteTab();
+}
+function toggleFavorite(f         ){
+ if(!inRange(f.date))return;
+ const exists=hasFavorite(f),items=exists?favoriteItems().filter(x=>favoriteKey(x)!==favoriteKey(f)):[...favoriteItems(),f];
+ try{
+  save({...profile,favorites:items});
+  text('favorite-status',exists?'お気に入りを解除しました。':'お気に入りに登録しました。');
+  if(favoriteDialog.open)renderFavoriteList();
+ }catch(e){text('favorite-status',String(e));}
+}
+function favoriteResult(f         )            {
+ if(!profile.birth)return null;
+ try{return f.minute?evaluateHour(profile.birth,profile.side,f.date,f.minute):evaluateDay(profile.birth,profile.side,f.date);}
+ catch{return null;}
+}
+function closeFavoritePanel(){
+ if(favoriteClosing||!favoriteDialog.open)return;
+ favoriteClosing=true;
+ const finish=()=>{
+  favoriteDialog.close();favoriteClosing=false;
+  if(!favoriteTab.hidden)favoriteTab.focus({preventScroll:true});
+  else btn(screen==='daily'?'favorite-toggle':mode==='hours'?'hour-favorite':'month-favorite').focus({preventScroll:true});
+ };
+ if(typeof favoriteDialog.animate!=='function'||matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return;}
+ const x=favoriteDialog.dataset.side==='left'?'-100%':'100%';
+ const a=favoriteDialog.animate([{transform:'translateX(0)'},{transform:'translateX('+x+')'}],{duration:300,easing:'ease-in',fill:'forwards'});
+ a.onfinish=()=>{finish();a.cancel();};a.oncancel=()=>{if(favoriteClosing)finish();};
+}
+function openFavoritePanel(){
+ if(!favoriteItems().length||favoriteDialog.open)return;
+ favoriteDialog.dataset.side=(profile.favoriteDock?.side??'right');
+ favoriteDialog.classList.remove('favorite-closing');
+ renderFavoriteList();favoriteDialog.showModal();btn('favorite-close').focus({preventScroll:true});
+}
+function openFavorite(f         ){
+ // 一覧を閉じてから対象の日時を表示する。
+ if(favoriteDialog.open)favoriteDialog.close();
+ favoriteClosing=false;date=f.date;selectedHour=f.minute&&f.end?{date:f.date,minute:f.minute,end:f.end}:null;
+ radar=false;setScreen('daily');
+ if(typeof window!=='undefined')window.scrollTo?.({top:0,behavior:'instant'});
+}
+function renderFavoriteList(){
+ const container=$('favorite-list');container.replaceChildren();
+ const items=favoriteItems().map(f=>({f,r:favoriteResult(f)}));
+ items.sort((a,b)=>(favoriteSort==='score'?(b.r?.score??0)-(a.r?.score??0):0)||
+  a.f.date.localeCompare(b.f.date)||(a.f.minute??'').localeCompare(b.f.minute??''));
+ text('favorite-count',items.length+'件');$('favorite-empty').hidden=!!items.length;
+ for(const sort of ['date','score']         )btn('favorite-sort-'+sort).setAttribute('aria-pressed',String(favoriteSort===sort));
+ for(const {f,r} of items){
+  const card=document.createElement('article');card.className='favorite-card';
+  const open=document.createElement('button');open.type='button';open.className='favorite-card-open';
+  const heading=document.createElement('strong'),when=document.createElement('span'),info=document.createElement('span');
+  heading.textContent=fmt(f.date);when.textContent=f.minute?f.minute+'〜'+f.end+' 日本時間':'日別';
+  info.textContent=r?'吉 '+list(r.good)+' ／ 注意 '+list(r.caution)+(Object.keys(r.conditional).length?' ／ 条件付き '+list(r.conditional):''):'生年月日を設定すると運勢を表示します。';
+  const score=document.createElement('span');score.className='fortune-score lv'+(r?.score??1);score.textContent=r?'★'+r.score+' '+labels[r.score]:'未設定';
+  const top=document.createElement('span');top.className='favorite-card-top';top.append(heading,score);
+  open.append(top,when,info);open.onclick=()=>openFavorite(f);
+  if(r){const miniSlot=document.createElement('span');miniSlot.className='favorite-mini';miniSlot.append(mini(r));open.append(miniSlot);}
+  card.append(open);
+  if(f.memo){const memo=document.createElement('p');memo.className='favorite-memo';memo.textContent=f.memo;card.append(memo);}
+  const actions=document.createElement('div');actions.className='favorite-card-actions';
+  const edit=document.createElement('button');edit.type='button';edit.textContent='メモ';
+  const remove=document.createElement('button');remove.type='button';remove.textContent='登録解除';remove.onclick=()=>toggleFavorite(f);
+  const editor=document.createElement('div');editor.hidden=true;editor.className='favorite-memo-editor';
+  const field=document.createElement('textarea');field.maxLength=120;field.value=f.memo??'';field.setAttribute('aria-label','お気に入りのメモ');
+  const saveMemo=document.createElement('button');saveMemo.type='button';saveMemo.textContent='メモを保存';
+  edit.onclick=()=>{editor.hidden=!editor.hidden;if(!editor.hidden)field.focus();};
+  saveMemo.onclick=()=>{
+   try{save({...profile,favorites:favoriteItems().map(x=>favoriteKey(x)===favoriteKey(f)?{...x,memo:field.value.trim().slice(0,120)}:x)});
+    renderFavoriteList();text('favorite-status','メモを保存しました。');}
+   catch(e){text('favorite-status',String(e));}
+  };
+  editor.append(field,saveMemo);actions.append(edit,remove);card.append(actions,editor);container.append(card);
+ }
+}
+btn('favorite-toggle').onclick=()=>toggleFavorite(currentFavorite());
+btn('month-favorite').onclick=()=>{if(selected)toggleFavorite({date:selected});};
+btn('hour-favorite').onclick=()=>{if(hourChoice)toggleFavorite(hourChoice);};
+btn('favorite-close').onclick=closeFavoritePanel;
+favoriteDialog.addEventListener('cancel',e=>{e.preventDefault();closeFavoritePanel();});
+favoriteDialog.addEventListener('click',e=>{
+ if(e.target!==favoriteDialog)return;
+ const r=favoriteDialog.getBoundingClientRect();
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeFavoritePanel();
+});
+for(const sort of ['date','score']         )btn('favorite-sort-'+sort).onclick=()=>{favoriteSort=sort;renderFavoriteList();};
+// 長押し後だけ移動し、左右の端に吸着する。
+let tabPointer=-1,tabTimer                                   =null,tabDragging=false,tabSuppress=false;
+let tabStart={x:0,y:0},pendingDock                  =null;
+function clearTabTimer(){if(tabTimer!==null){clearTimeout(tabTimer);tabTimer=null;}}
+function dockFromPointer(x       ,y       )             {
+ const h=window.innerHeight||800,lo=72,hi=Math.max(lo,h-96);
+ return {side:x<(window.innerWidth||400)/2?'left':'right',y:Math.max(0,Math.min(1,(y-lo)/Math.max(1,hi-lo)))};
+}
+function showPendingDock(d             ){
+ const h=window.innerHeight||800,lo=72,hi=Math.max(lo,h-96);
+ placeFavoriteTab(d.side,lo+d.y*(hi-lo));
+}
+favoriteTab.addEventListener('pointerdown',e=>{
+ if(e.button!==0||tabPointer!==-1)return;
+ tabPointer=e.pointerId;tabStart={x:e.clientX,y:e.clientY};tabSuppress=false;pendingDock=null;
+ favoriteTab.setPointerCapture?.(e.pointerId);
+ tabTimer=setTimeout(()=>{tabDragging=true;tabSuppress=true;favoriteTab.classList.add('dragging');},350);
+});
+favoriteTab.addEventListener('pointermove',e=>{
+ if(e.pointerId!==tabPointer)return;
+ if(!tabDragging){if(Math.hypot(e.clientX-tabStart.x,e.clientY-tabStart.y)>10){clearTabTimer();tabSuppress=true;}return;}
+ e.preventDefault();pendingDock=dockFromPointer(e.clientX,e.clientY);showPendingDock(pendingDock);
+});
+function finishTabDrag(commit        ){
+ clearTabTimer();
+ if(tabDragging&&commit&&pendingDock){
+  try{save({...profile,favoriteDock:pendingDock});}catch(e){text('favorite-status',String(e));}
+ }
+ tabDragging=false;tabPointer=-1;pendingDock=null;favoriteTab.classList.remove('dragging');placeFavoriteTab();
+}
+favoriteTab.addEventListener('pointerup',e=>{if(e.pointerId===tabPointer)finishTabDrag(true);});
+favoriteTab.addEventListener('pointercancel',()=>finishTabDrag(false));
+favoriteTab.addEventListener('lostpointercapture',()=>{if(tabPointer!==-1)finishTabDrag(false);});
+favoriteTab.addEventListener('contextmenu',e=>e.preventDefault());
+favoriteTab.onclick=()=>{if(tabSuppress){tabSuppress=false;return;}openFavoritePanel();};
+favoriteTab.addEventListener('keydown',e=>{
+ if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return;
+ e.preventDefault();const d=profile.favoriteDock??{side:'right'         ,y:.45};
+ const next             ={side:e.key==='ArrowLeft'?'left':e.key==='ArrowRight'?'right':d.side,
+  y:Math.max(0,Math.min(1,d.y+(e.key==='ArrowUp'?-.05:e.key==='ArrowDown'?.05:0)))};
+ try{save({...profile,favoriteDock:next});}catch(err){text('favorite-status',String(err));}
+});
+if(typeof window!=='undefined')window.addEventListener?.('resize',()=>{if(!favoriteTab.hidden&&!tabDragging)placeFavoriteTab();});
+
 applyCardOrder();refreshEditor();theme();renderActions();render();
 setTimeout(()=>document.getElementById('launch-mark')?.remove(),1450);
 if(!profile.birth) {panel('birth');dlg.showModal();}

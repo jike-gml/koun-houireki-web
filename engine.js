@@ -17,7 +17,35 @@ export function validateCardLayout(v        )            {
  for(const id of cardIds)if(!order.includes(id))order.push(id);
  return {order,hidden:x.hidden.filter(id=>cardIds.includes(id))};
 }
-                                                                                                                                                                                   
+                                                                             
+                                                          
+export function favoriteKey(f         )        {return f.date+(f.minute?'@'+f.minute+'-'+f.end:'');}
+export function validateFavorites(value        )            {
+ if(!Array.isArray(value)||value.length>500)throw Error('お気に入りの形式が無効です');
+ const out           =[],seen=new Set        ();
+ for(const item of value){
+  if(!item||typeof item!=='object')throw Error('お気に入りの形式が無効です');
+  const f=item            ;ordinal(f.date);
+  if(f.date<'2026-01-01'||f.date>'2027-12-31')throw Error('お気に入りの日付が範囲外です');
+  const validTime=(t        )            =>typeof t==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+  if((f.minute!==undefined||f.end!==undefined)&&
+     (!validTime(f.minute)||!(validTime(f.end)||f.end==='24:00')||f.end <=f.minute))
+   throw Error('お気に入りの時間帯が無効です');
+  if(f.memo!==undefined&&(typeof f.memo!=='string'||f.memo.length>120))throw Error('メモが無効です');
+  const clean         ={date:f.date,...(f.minute?{minute:f.minute,end:f.end}:{}),...(f.memo?{memo:f.memo}:{})};
+  const key=favoriteKey(clean);if(seen.has(key))continue;
+  seen.add(key);out.push(clean);
+ }
+ return out;
+}
+export function validateFavoriteDock(value        )              {
+ if(!value||typeof value!=='object')throw Error('タブ位置が無効です');
+ const d=value                ;
+ if((d.side!=='left'&&d.side!=='right')||typeof d.y!=='number'||!Number.isFinite(d.y)||d.y<0||d.y>1)
+  throw Error('タブ位置が無効です');
+ return {side:d.side,y:d.y};
+}
+                                                                                                                                                                                                                                    
 // 保存項目を個別に検証し、無関係な設定の破損でホームを失わないようにする。
 export function restoreProfile(value        ,today       )                                    {
  if(!value||typeof value!=='object'||Array.isArray(value))throw Error('設定形式が無効です');
@@ -44,6 +72,12 @@ export function restoreProfile(value        ,today       )                      
  }
  if(p.cardLayout!==undefined){
   try{profile.cardLayout=validateCardLayout(p.cardLayout);}catch{repaired=true;}
+ }
+ if(p.favorites!==undefined){
+  try{profile.favorites=validateFavorites(p.favorites);}catch{repaired=true;}
+ }
+ if(p.favoriteDock!==undefined){
+  try{profile.favoriteDock=validateFavoriteDock(p.favoriteDock);}catch{repaired=true;}
  }
  return {profile,repaired};
 }
