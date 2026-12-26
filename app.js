@@ -481,7 +481,7 @@ function renderHourRecommendations(days         ){
   const row=document.createElement('div');row.className='hour-recommendation-row';
   const star=document.createElement('button');star.type='button';star.className='favorite-small';
   setFavoriteButton(star,{date:c.date,minute:c.minute,end:c.end});
-  star.textContent=hasFavorite(c)?'★':'☆';
+  star.textContent='♡';
   star.onclick=()=>toggleFavorite({date:c.date,minute:c.minute,end:c.end});
   row.append(b,star);listEl.append(row);
  }
@@ -1015,12 +1015,12 @@ document.addEventListener?.('keydown',e=>{
 // お気に入りは日付と時間帯を区別して端末内に保存する。
 const favoriteDialog=$('favorite-dialog')                     ;
 const favoriteTab=btn('favorite-tab');
-let favoriteSort               ='date',favoriteClosing=false;
+let favoriteFilter                   ='all',favoriteClosing=false;
 const currentFavorite=()         =>selectedHour?{date,minute:selectedHour.minute,end:selectedHour.end}:{date};
 const favoriteItems=()=>profile.favorites??[];
 const hasFavorite=(f         )=>favoriteItems().some(x=>favoriteKey(x)===favoriteKey(f));
 function setFavoriteButton(b                  ,f         ){
- const saved=hasFavorite(f);b.textContent=saved?'★ 登録済み':'☆ お気に入り';
+ const saved=hasFavorite(f);b.textContent=saved?'♡ 登録済み':'♡ お気に入り';
  b.setAttribute('aria-pressed',String(saved));
  b.setAttribute('aria-label',fmt(f.date)+(f.minute?' '+f.minute+'〜'+f.end:'')+(saved?' のお気に入りを解除':' をお気に入りに登録'));
 }
@@ -1036,6 +1036,7 @@ function placeFavoriteTab(side                      ,top        ){
 function updateFavoriteControls(){
  const main=btn('favorite-toggle');main.hidden=!inRange(date);setFavoriteButton(main,currentFavorite());
  const month=btn('month-favorite');month.hidden=!selected||screen!=='calendar'||mode!=='month';
+ $('month-detail-wrap').hidden=!selected;
  if(selected)setFavoriteButton(month,{date:selected});
  const hour=btn('hour-favorite');hour.hidden=!hourChoice||screen!=='calendar'||mode!=='hours';
  if(hourChoice)setFavoriteButton(hour,hourChoice);
@@ -1072,6 +1073,7 @@ function closeFavoritePanel(){
 function openFavoritePanel(){
  if(!favoriteItems().length||favoriteDialog.open)return;
  favoriteDialog.dataset.side=(profile.favoriteDock?.side??'right');
+ favoriteFilter='all';
  favoriteDialog.classList.remove('favorite-closing');
  renderFavoriteList();favoriteDialog.showModal();btn('favorite-close').focus({preventScroll:true});
 }
@@ -1084,21 +1086,29 @@ function openFavorite(f         ){
 }
 function renderFavoriteList(){
  const container=$('favorite-list');container.replaceChildren();
- const items=favoriteItems().map(f=>({f,r:favoriteResult(f)}));
- items.sort((a,b)=>(favoriteSort==='score'?(b.r?.score??0)-(a.r?.score??0):0)||
-  a.f.date.localeCompare(b.f.date)||(a.f.minute??'').localeCompare(b.f.minute??''));
+ const all=favoriteItems();
+ const items=all.filter(f=>favoriteFilter==='all'||(favoriteFilter==='hour')===!!f.minute)
+  .map(f=>({f,r:favoriteResult(f)}));
+ items.sort((a,b)=>a.f.date.localeCompare(b.f.date)||(a.f.minute??'').localeCompare(b.f.minute??''));
  text('favorite-count',items.length+'件');$('favorite-empty').hidden=!!items.length;
- for(const sort of ['date','score']         )btn('favorite-sort-'+sort).setAttribute('aria-pressed',String(favoriteSort===sort));
+ text('favorite-empty',all.length?'この種類の登録はありません。':'保存した予定はありません。日付や時間帯の「♡ お気に入り」から登録できます。');
+ for(const filter of ['all','day','hour']         )btn('favorite-filter-'+filter).setAttribute('aria-pressed',String(favoriteFilter===filter));
  for(const {f,r} of items){
   const card=document.createElement('article');card.className='favorite-card';
   const open=document.createElement('button');open.type='button';open.className='favorite-card-open';
-  const heading=document.createElement('strong'),when=document.createElement('span'),info=document.createElement('span');
-  heading.textContent=fmt(f.date);when.textContent=f.minute?f.minute+'〜'+f.end+' 日本時間':'日別';
-  info.textContent=r?'吉 '+list(r.good)+' ／ 注意 '+list(r.caution)+(Object.keys(r.conditional).length?' ／ 条件付き '+list(r.conditional):''):'生年月日を設定すると運勢を表示します。';
+  const heading=document.createElement('strong');heading.className='favorite-date';
+  heading.textContent=fmt(f.date)+(f.minute?'  '+f.minute+'〜'+f.end:'');
+  const top=document.createElement('span');top.className='favorite-card-top';
+  const method=document.createElement('span');method.className='favorite-method';method.textContent=f.minute?'年月日盤・時盤':'日盤';
   const score=document.createElement('span');score.className='fortune-score lv'+(r?.score??1);score.textContent=r?'★'+r.score+' '+labels[r.score]:'未設定';
-  const top=document.createElement('span');top.className='favorite-card-top';top.append(heading,score);
-  open.append(top,when,info);open.onclick=()=>openFavorite(f);
-  if(r){const miniSlot=document.createElement('span');miniSlot.className='favorite-mini';miniSlot.append(mini(r));open.append(miniSlot);}
+  top.append(method,score);
+  const body=document.createElement('span');body.className='favorite-card-body';
+  const miniSlot=document.createElement('span');miniSlot.className='favorite-mini';
+  if(r)miniSlot.append(mini(r));
+  const info=document.createElement('span');info.className='favorite-ways';
+  info.textContent=r?'吉方位：'+list(r.good)+' ／ 注意：'+list(r.caution)+(Object.keys(r.conditional).length?' ／ 条件付き：'+list(r.conditional):''):'生年月日を設定すると運勢を表示します。';
+  body.append(miniSlot,info);
+  open.append(heading,top,body);open.onclick=()=>openFavorite(f);
   card.append(open);
   if(f.memo){const memo=document.createElement('p');memo.className='favorite-memo';memo.textContent=f.memo;card.append(memo);}
   const actions=document.createElement('div');actions.className='favorite-card-actions';
@@ -1126,7 +1136,7 @@ favoriteDialog.addEventListener('click',e=>{
  const r=favoriteDialog.getBoundingClientRect();
  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeFavoritePanel();
 });
-for(const sort of ['date','score']         )btn('favorite-sort-'+sort).onclick=()=>{favoriteSort=sort;renderFavoriteList();};
+for(const filter of ['all','day','hour']         )btn('favorite-filter-'+filter).onclick=()=>{favoriteFilter=filter;renderFavoriteList();};
 // 長押し後だけ移動し、左右の端に吸着する。
 let tabPointer=-1,tabTimer                                   =null,tabDragging=false,tabSuppress=false;
 let tabStart={x:0,y:0},pendingDock                  =null;
