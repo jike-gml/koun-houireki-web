@@ -1172,7 +1172,7 @@ function renderFavoriteList(){
   check.onchange=()=>{if(check.checked)marked.add(check.value);else marked.delete(check.value);syncBulk();};
   const left=document.createElement('span');left.className='fav-plate';
   const method=document.createElement('span');method.textContent=f.minute?'年月日時盤':'日盤';
-  left.append(method);
+  method.className='fav-kind';
   if(r){
    left.append(mini(r));
    for(const [label,ways] of [['吉',r.good],['注',r.caution]]){
@@ -1181,6 +1181,7 @@ function renderFavoriteList(){
     line.title=list(ways);left.append(line);
    }
   }else left.append('未設定');
+  left.append(method);
   const right=document.createElement('span');right.className='fav-info';
   const heading=document.createElement('strong');heading.textContent=fmt(f.date);
   right.append(heading);
@@ -1195,7 +1196,7 @@ function renderFavoriteList(){
   const field=document.createElement('textarea');field.maxLength=120;field.setAttribute('aria-label','お気に入りのメモ');
   let note=f.memo||'';
   function displayNote(){
-   edit.textContent=note||'メモ';edit.setAttribute('aria-label',note?'メモを編集 '+note:'メモを追加');
+   edit.dataset.empty=String(!note);edit.textContent=note||'メモ';edit.setAttribute('aria-label',note?'メモを編集 '+note:'メモを追加');
    editor.hidden=true;edit.hidden=false;
   }
   function commitNote(value){
