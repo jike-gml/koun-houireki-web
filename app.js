@@ -869,19 +869,20 @@ function renderRanking(){
   way.type='button';way.className='rank-way';way.setAttribute('aria-label',fmt(c.date)+' '+c.minute+'の吉方位を幸運レーダーで確認');
   way.onclick=()=>{dayTransition.cancel();radarFade.cancel();date=f.date;selectedHour=f;radar=true;setScreen('daily');window.scrollTo(0,0);};
   if(c.date===today&&c.minute<=now.slice(11)){
-   const live=document.createElement('small');live.className='rank-live';live.textContent='今がチャンス';when.append(live);
+   const live=document.createElement('small');live.className='rank-live';live.textContent='今がチャンス';info.append(live);
   }
   const badge=document.createElement('span');badge.className='rank-medal';badge.append(medal);
   info.className='rank-score';
   const compass=document.createElement('span');compass.className='rank-compass';
   try{compass.append(mini(evaluateHour(profile.birth,profile.side,c.date,c.minute)));}catch{}
-  open.append(badge,when,info,compass);
+  const details=document.createElement('span');details.className='rank-details';details.append(when,info);
+  open.append(badge,details);
   open.setAttribute('aria-label',(i+1)+'位 '+fmt(c.date)+' '+time.textContent+' 星'+c.score+'つ '+labels[c.score]+' '+way.textContent+'の詳細');
   open.onclick=()=>{dayTransition.cancel();radarFade.cancel();openFavorite(f);};
   const heart=document.createElement('button');heart.type='button';heart.className='rank-heart';
   setFavoriteButton(heart,f);heart.replaceChildren(svg('svg',{viewBox:'0 0 24 24',class:'heart-icon','aria-hidden':'true',focusable:'false'}));heart.firstElementChild.append(svg('path',{d:'M12 20.5 4.3 13C-.4 8.4 5.9 2.3 10.3 6.6L12 8.3l1.7-1.7c4.4-4.3 10.7 1.8 6 6.4Z'}));
   heart.onclick=()=>toggleFavorite(f);
-  row.append(open,way,heart);listEl.append(row);
+  row.append(open,way,compass,heart);listEl.append(row);
  });
 }
 document.addEventListener('visibilitychange',renderRanking);
