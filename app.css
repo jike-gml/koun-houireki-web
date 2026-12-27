@@ -649,10 +649,10 @@ html {scrollbar-gutter:stable;}
 
 
 /* 日盤と時盤のカードをテーマに合わせて色分けする。 */
-.favorite-card[data-kind=day]{background:#e7f3fc;border-color:#aecfe4;--txt:#203442;--soft:#41596a;--line:#aecfe4;--gold:#785415;--l1:#465966;--l2:#235b87;--l3:#17634f;--l4:#80520d;--l5:#8b4108}
-.favorite-card[data-kind=hour]{background:#fff5d9;border-color:#e2cc89;--txt:#3b321d;--soft:#625337;--line:#e2cc89;--gold:#785415;--l1:#514b3e;--l2:#235b87;--l3:#17634f;--l4:#80520d;--l5:#8b4108}
-:root[data-theme=dark] .favorite-card[data-kind=day]{background:#20394b;border-color:#42657c;--txt:#e9f3fa;--soft:#c0d5e2;--line:#42657c;--gold:#f6d493;--l1:#c3cdd5;--l2:#a6cefb;--l3:#8de3cc;--l4:#f6d69e;--l5:#ffc369}
-:root[data-theme=dark] .favorite-card[data-kind=hour]{background:#403724;border-color:#70603e;--txt:#fff2d8;--soft:#e0cfad;--line:#70603e;--gold:#f6d493;--l1:#c3cdd5;--l2:#a6cefb;--l3:#8de3cc;--l4:#f6d69e;--l5:#ffc369}
+.favorite-card[data-kind]{background:#f3f4f5;border-color:#d8dbde;--txt:#25313a;--soft:#495661;--line:#d3d7db;--gold:#785415;--l1:#465966;--l2:#235b87;--l3:#17634f;--l4:#80520d;--l5:#8b4108}
+:root[data-theme=dark] .favorite-card[data-kind]{background:#303337;border-color:#50565c;--txt:#edf1f4;--soft:#c0cbd3;--line:#555e66;--gold:#f6d493;--l1:#c3cdd5;--l2:#a6cefb;--l3:#8de3cc;--l4:#f6d69e;--l5:#ffc369}
+.compact-fav .fav-plate .fav-kind{padding:3px;color:#25313a;background:#e7f3fc}
+.compact-fav[data-kind=hour] .fav-kind{background:#fff5d9}
 .favorite-card .fortune-score{color:var(--score-ink,var(--gold))}
 .favorite-card .fortune-score.lv1{color:var(--l1)}
 .favorite-card .fortune-score.lv2{color:var(--l2)}
@@ -679,10 +679,10 @@ html {scrollbar-gutter:stable;}
 .fav-plate .mini-compass{display:block;box-sizing:content-box;height:69px;width:63.25px;padding:4px 0}
 .fav-plate svg+span{color:var(--l3)!important}
 .fav-plate svg+span+span{color:var(--l5)!important}
-.favorite-card-open .fav-info{height:113px;align-items:stretch;font:600 13px/1.25 var(--koun-gothic)}
+.favorite-card-open .fav-info{height:119px;align-items:stretch;font:600 13px/1.25 var(--koun-gothic)}
 .fav-info :is(strong,.fav-time){font-weight:700;font-size:clamp(12px,5.25cqw,16px);color:var(--txt);letter-spacing:0}
 .fav-info .fortune-score{font-size:13px;line-height:18px;text-align:left;align-self:flex-start}
-.fav-clock{display:block;width:100%;box-sizing:border-box;text-align:center;background:#fff;color:#374151;font:700 clamp(12px,5cqw,15px)/26px var(--koun-gothic);border-radius:8px;letter-spacing:0}
+.fav-clock{display:block;width:100%;box-sizing:border-box;text-align:right;background:transparent;color:var(--txt);font:800 clamp(17px,calc(5cqw + 5px),20px)/26px var(--koun-gothic);letter-spacing:0}
 .fav-clock[data-state=live]{color:#116543}
 .fav-clock:is([data-state=near],[data-state=soon]){color:#895d0d}
 .fav-clock[data-state=past]{color:#666}
@@ -694,12 +694,15 @@ html {scrollbar-gutter:stable;}
 #fav-drop:disabled{background:#716866}
 @media(max-width:350px){.favorite-dialog[open]{width:96vw;padding-inline:9px}.favorite-header h2{font-size:17px}}
 .compact-fav .fav-plate{letter-spacing:0}
-.selecting .compact-fav .fav-plate>span:first-child{padding-left:14px;font-size:9px}
+:root[data-theme=dark] .fav-clock[data-state=live]{color:#8de3cc}
+:root[data-theme=dark] .fav-clock:is([data-state=near],[data-state=soon]){color:#f6d493}
+:root[data-theme=dark] .fav-clock[data-state=past]{color:#c3cdd5}
 .compact-fav .favorite-card-open{border-radius:0}
 .compact-fav .fav-info{align-items:stretch;justify-content:space-evenly}
 .compact-fav .fav-info .fortune-score{font-variant-numeric:tabular-nums;letter-spacing:0}
-.compact-fav button.fav-note{display:block;width:100%;min-height:24px;height:auto;padding:2px 0;margin:0;border:0;background:transparent;box-shadow:none;text-align:center;font:13px/1.4 var(--koun-gothic);white-space:pre-wrap;overflow-wrap:anywhere}
-.compact-fav .favorite-memo-editor{text-align:center}
+.compact-fav button.fav-note{display:block;width:100%;min-height:24px;height:auto;padding:3px 0;margin:0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;text-align:center;font:13px/1.4 var(--koun-gothic);white-space:pre-wrap;overflow-wrap:anywhere}
+.compact-fav button.fav-note[data-empty=true]{text-align:right}
+.compact-fav .favorite-memo-editor{text-align:right;padding:3px 0;border-top:1px solid var(--line)}
 .compact-fav .favorite-memo-editor button{display:inline-block;margin:4px 2px;padding:4px 8px}
 .compact-fav .favorite-memo-editor textarea{display:block;width:100%;box-sizing:border-box;background:transparent}
 .compact-fav [hidden],.selecting .compact-fav :is(.fav-note,.favorite-memo-editor){display:none!important}
