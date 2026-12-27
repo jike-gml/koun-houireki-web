@@ -708,3 +708,33 @@ html {scrollbar-gutter:stable;}
 .compact-fav .favorite-memo-editor button{display:inline-block;margin:4px 2px;padding:4px 8px}
 .compact-fav .favorite-memo-editor textarea{display:block;width:100%;box-sizing:border-box;background:transparent}
 .compact-fav [hidden],.selecting .compact-fav :is(.fav-note,.favorite-memo-editor){display:none!important}
+
+/* Home cards: 12px chamfers with a continuous one-pixel edge. */
+.daily-frame,.daily-cards > .block,.card-edit-guide {
+ --cut-edge:var(--daily-border,#52616e);
+ --cut-stops:var(--cut-edge) 9.1px,transparent 9.9px;
+ border-radius:0;
+ clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px),0 12px);
+}
+:root[data-theme=light] .daily-cards > .block {--cut-edge:#a9b7c2}
+.card-edit-guide,body.card-editing .daily-cards .card-dragging {--cut-edge:var(--gold)}
+:root .daily-frame,:root[data-theme] .daily-cards > .block,:root .card-edit-guide {
+ background-origin:border-box;
+ background-image:linear-gradient(135deg,var(--cut-stops)),linear-gradient(225deg,var(--cut-stops)),linear-gradient(315deg,var(--cut-stops)),linear-gradient(45deg,var(--cut-stops));
+}
+.daily-cards .drop-before::before{top:1px;left:14px;right:14px}
+.daily-cards .drop-after::after{bottom:1px;left:14px;right:14px}
+
+/* Reduce home button radii without changing tap targets. */
+:is(#daily,[data-motion-id=daily]) button,.mast .radar-modes button{border-radius:9px}
+#settings-open,#title-today,:is(#daily,[data-motion-id=daily]) .radar-nav button,:is(#daily,[data-motion-id=daily]) .card-reorder{border-radius:5.4px}
+:is(#daily,[data-motion-id=daily]) .map-nav button,:is(#daily,[data-motion-id=daily]) .long-outing-day{border-radius:7.2px}
+:is(#daily,[data-motion-id=daily]) .card-remove{border-radius:8.1px}
+:is(#daily,[data-motion-id=daily]) .arrow{border-radius:45%}
+:is(#daily,[data-motion-id=daily]) :is(#today-label,[data-motion-id=today-label]).today-date{border-radius:4.5px}
+:is(#daily,[data-motion-id=daily]) .favorite-toggle{border-radius:16.2px}
+@media(max-width:360px){:is(#daily,[data-motion-id=daily]) .long-outing-day{border-radius:5.4px}}
+body:has(#daily:not([hidden])) .foot button{border-radius:13.5px}
+body:has(#daily:not([hidden])) .favorite-tab[data-side=right]{border-radius:13.5px 0 0 13.5px}
+body:has(#daily:not([hidden])) .favorite-tab[data-side=left]{border-radius:0 13.5px 13.5px 0}
+:is(#daily,[data-motion-id=daily]) .today-tag{border-radius:9px}
