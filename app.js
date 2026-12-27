@@ -1100,7 +1100,7 @@ function favoriteResult(f         )            {
  try{return f.minute?evaluateHour(profile.birth,profile.side,f.date,f.minute):evaluateDay(profile.birth,profile.side,f.date);}
  catch{return null;}
 }
-function closeFavoritePanel(){
+function closeFavoritePanel(direction){
  if(favoriteClosing||!favoriteDialog.open)return;
  favoriteClosing=true;
  const finish=()=>{
@@ -1110,7 +1110,7 @@ function closeFavoritePanel(){
   else btn(screen==='daily'?'favorite-toggle':mode==='hours'?'hour-favorite':'month-favorite').focus({preventScroll:true});
  };
  if(typeof favoriteDialog.animate!=='function'||matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return;}
- const x=favoriteDialog.dataset.side==='left'?'-100%':'100%';
+ const x=direction==='left'||favoriteDialog.dataset.side==='left'?'-100%':'100%';
  const from=typeof getComputedStyle==='function'?getComputedStyle(favoriteDialog).transform:'none';
  favoriteDialog.classList.add('favorite-closing');
  const a=favoriteDialog.animate([{transform:from==='none'?'translateX(0)':from},{transform:'translateX('+x+')'}],{duration:300,easing:'ease-in',fill:'forwards'});
@@ -1274,7 +1274,46 @@ function renderFavoriteList(){
 btn('favorite-toggle').onclick=()=>toggleFavorite(currentFavorite());
 btn('month-favorite').onclick=()=>{if(selected)toggleFavorite({date:selected});};
 btn('hour-favorite').onclick=()=>{if(hourChoice)toggleFavorite(hourChoice);};
-btn('favorite-close').onclick=closeFavoritePanel;
+// A left swipe dismisses the open sheet regardless of the tab's dock side.
+let sheetGesture=null,blockSheetClick=false;
+favoriteDialog.addEventListener('pointerdown',e=>{
+ sheetGesture=null;
+ if(favoriteClosing)return;
+ blockSheetClick=false;
+ if(!e.isPrimary||e.button!==0||e.pointerType==='mouse'||e.target.closest('textarea,input,select,[contenteditable]')||
+    favoriteDialog.querySelector('.favorite-memo-editor:not([hidden])'))return;
+ const bounds=favoriteDialog.getBoundingClientRect();
+ if(e.clientX<bounds.left||e.clientX>bounds.right)return;
+ sheetGesture={id:e.pointerId,x:e.clientX,y:e.clientY,scroll:favoriteDialog.scrollTop};
+},true);
+function sheetDelta(e){
+ const start=sheetGesture;
+ if(!start||start.id!==e.pointerId)return null;
+ const dx=start.x-e.clientX,dy=Math.abs(start.y-e.clientY);
+ if(Math.abs(favoriteDialog.scrollTop-start.scroll)>3||dx < -12||(dy>10&&dy*1.5>dx)){
+  sheetGesture=null;return null;
+ }
+ return dx;
+}
+favoriteDialog.addEventListener('pointermove',e=>{
+ const dx=sheetDelta(e);
+ if(dx!==null&&dx>12)blockSheetClick=true;
+},true);
+favoriteDialog.addEventListener('pointerup',e=>{
+ const dx=sheetDelta(e);
+ sheetGesture=null;
+ if(dx===null||dx<50)return;
+ blockSheetClick=true;
+ closeFavoritePanel('left');
+},true);
+favoriteDialog.addEventListener('pointercancel',()=>{sheetGesture=null;});
+favoriteDialog.addEventListener('close',()=>{sheetGesture=null;blockSheetClick=false;});
+favoriteDialog.addEventListener('click',e=>{
+ if(favoriteClosing||(blockSheetClick&&e.detail)){
+  e.preventDefault();e.stopImmediatePropagation();
+ }
+},true);
+btn('favorite-close').onclick=()=>closeFavoritePanel();
 favoriteDialog.addEventListener('cancel',e=>{e.preventDefault();closeFavoritePanel();});
 favoriteDialog.addEventListener('click',e=>{
  if(e.target!==favoriteDialog)return;
