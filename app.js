@@ -87,6 +87,7 @@ function result(d       )             {
  if(!profile.birth||!inRange(d))return null;
  try{return evaluateDay(profile.birth,profile.side,d);}catch{return null;}
 }
+function fiveStars(n){return '★'.repeat(n)+'☆'.repeat(5-n);}
 const fmt=(d       )=>{const [y,m,n]=d.split('-').map(Number);return y+'年'+m+'月'+n+'日（'+'日月火水木金土'[new Date(ordinal(d)*86400000).getUTCDay()]+'）';};
 function dateRange(a       ,b       )        {
  const [y,m,d]=a.split('-').map(Number),[yy,mm,dd]=b.split('-').map(Number);
@@ -177,7 +178,7 @@ function draw(r            ){
  for(const id of ['conditional','radar-conditional-label']){
   $(id).hidden=!r||list(r.conditional)==='なし';text(id,'条件付き：'+(r?list(r.conditional):'なし'));
  }
- text('radar-stars',r?'☆'+r.score+' '+labels[r.score]:'');
+ text('radar-stars',r?fiveStars(r.score)+' '+labels[r.score]:'');
  for(const id of ['wedge','caution-wedge','conditional-wedge','radar-good','radar-caution','radar-conditional'])$(id).setAttribute('d','');
  const glow=String(!!r&&Object.keys(r.good).length>0);
  $('wedge').setAttribute('data-fortune-glow',glow);
@@ -245,7 +246,7 @@ function renderDaily(){
  $('main-hour-panel').hidden=!selectedHour;
  if(selectedHour){
   text('main-hour-when',fmt(date)+' '+selectedHour.minute+'〜'+selectedHour.end+' 日本時間');
-  text('main-hour-rating',r?'★'.repeat(r.score)+' '+labels[r.score]:'未設定');
+  text('main-hour-rating',r?fiveStars(r.score)+' '+labels[r.score]:'未設定');
   text('main-hour-copy',r?'吉方位：'+list(r.good)+' ／ 条件付き：'+list(r.conditional)+' ／ 注意方位：'+list(r.caution):'生年月日を設定してください。');
  }
  updateFavoriteControls();
@@ -260,7 +261,7 @@ function renderDaily(){
  const level=$('level');level.className='rating lv'+(r?.score||1);
  if(r){
   const starsEl=document.createElement('span'),word=document.createElement('span');
-  starsEl.className='rating-stars';starsEl.textContent='★'.repeat(r.score);starsEl.setAttribute('aria-hidden','true');
+  starsEl.className='rating-stars';starsEl.textContent=fiveStars(r.score);starsEl.setAttribute('aria-hidden','true');
   word.className='rating-word';word.textContent=labels[r.score];word.setAttribute('aria-hidden','true');
   level.replaceChildren(starsEl,word);level.setAttribute('role','img');level.setAttribute('aria-label','金運 星'+r.score+'つ、'+labels[r.score]);
  }else{level.textContent='生年月日を設定してください';level.removeAttribute('role');level.removeAttribute('aria-label');}
@@ -358,7 +359,7 @@ function calendarPreview(){
  $('month-empty').hidden=!!selected;$('month-open').hidden=!selected;
  btn('month-open').disabled=!!r&&Object.keys(r.good).length===0;
  if(!selected)return;
- text('month-info-date',fmt(selected));text('month-info-rating',r?'☆'+r.score+' '+labels[r.score]:'未設定');
+ text('month-info-date',fmt(selected));text('month-info-rating',r?fiveStars(r.score)+' '+labels[r.score]:'未設定');
  $('month-info-rating').className='fortune-score lv'+(r?.score||1);
  ways($('month-info-ways'),r);
  text('month-info-copy',(r?dailyCopy(r):'生年月日を設定してください。')+(calendarMarkers(selected).length?'　暦注：'+calendarMarkers(selected).map(n=>n+'（'+markerMeaning(n)+'）').join('・'):''));
@@ -420,7 +421,7 @@ function renderCalendar(){
    const info=document.createElement('span'),score=document.createElement('strong'),directionsEl=document.createElement('span'),
     reading=document.createElement('span'),link=document.createElement('span');
    info.className='week-info';score.className='week-score badge lv'+(r?.score||1);
-   score.textContent=r?'★'.repeat(r.score)+' '+labels[r.score]:'未設定';
+   score.textContent=r?fiveStars(r.score)+' '+labels[r.score]:'未設定';
    directionsEl.className='cal-day-ways';ways(directionsEl,r);
    reading.className='week-copy';reading.textContent=(r?dailyCopy(r):'生年月日を設定してください。')+(calendarMarkers(d).length?'　暦注：'+calendarMarkers(d).map(n=>n+'（'+markerMeaning(n)+'）').join('・'):'');
    link.className='week-link';link.textContent='大きく表示 〉';info.append(score,directionsEl,reading,link);b.append(left,info);
@@ -540,7 +541,7 @@ function renderHours(keepScroll=false,entered            =null){
   const c=hourChoice;let r            =null;
   try{if(profile.birth)r=evaluateHour(profile.birth,profile.side,c.date,c.minute);}catch{}
   text('hour-detail-when',fmt(c.date)+' '+c.minute+'〜'+c.end);
-  text('hour-detail-rating',r?'☆'+r.score+' '+labels[r.score]:'未設定');
+  text('hour-detail-rating',r?fiveStars(r.score)+' '+labels[r.score]:'未設定');
   if(r)ways($('hour-detail-copy'),r);else text('hour-detail-copy','生年月日を設定してください。');
   if(r)$('hour-mini-compass').append(mini(r));
  }
@@ -1183,25 +1184,42 @@ function renderFavoriteList(){
   const right=document.createElement('span');right.className='fav-info';
   const heading=document.createElement('strong');heading.textContent=fmt(f.date);
   right.append(heading);
-  if(f.minute){const time=document.createElement('span');time.textContent=f.minute+'〜'+f.end;right.append(time);}
-  const score=document.createElement('span');score.className='fortune-score lv'+(r?.score??1);score.textContent=r?'★'+r.score+' '+labels[r.score]:'生年月日を設定';
+  if(f.minute){const time=document.createElement('span');time.className='fav-time';time.textContent=f.minute+'〜'+f.end;right.append(time);}
+  const score=document.createElement('span');score.className='fortune-score lv'+(r?.score??1);score.textContent=r?fiveStars(r.score)+' '+labels[r.score]:'生年月日を設定';
   const clock=document.createElement('span');clock.className='fav-clock';
   right.append(score,clock);open.append(left,right);
   open.onclick=()=>editingFav?check.click():openFavorite(f);
   card.append(check,open);rows.push({check,card,clock,f,open});
-  if(f.memo){const memo=document.createElement('p');memo.className='favorite-memo';memo.textContent=f.memo;card.append(memo);}
-  const actions=document.createElement('div');actions.className='favorite-card-actions';
-  const edit=document.createElement('button');edit.type='button';edit.textContent='メモ';
+  const edit=document.createElement('button');edit.type='button';edit.className='fav-note';
   const editor=document.createElement('div');editor.hidden=true;editor.className='favorite-memo-editor';
-  const field=document.createElement('textarea');field.maxLength=120;field.value=f.memo??'';field.setAttribute('aria-label','お気に入りのメモ');
-  const saveMemo=document.createElement('button');saveMemo.type='button';saveMemo.textContent='メモを保存';
-  edit.onclick=()=>{editor.hidden=!editor.hidden;if(!editor.hidden)field.focus();};
-  saveMemo.onclick=()=>{
-   try{save({...profile,favorites:favoriteItems().map(x=>favoriteKey(x)===favoriteKey(f)?{...x,memo:field.value.trim().slice(0,120)}:x)});
-    renderFavoriteList();text('favorite-status','メモを保存しました。');}
-   catch(e){text('favorite-status',String(e));}
+  const field=document.createElement('textarea');field.maxLength=120;field.setAttribute('aria-label','お気に入りのメモ');
+  let note=f.memo||'';
+  function displayNote(){
+   edit.textContent=note||'メモ';edit.setAttribute('aria-label',note?'メモを編集 '+note:'メモを追加');
+   editor.hidden=true;edit.hidden=false;
+  }
+  function commitNote(value){
+   try{
+    const favorites=favoriteItems().map(x=>{
+     if(favoriteKey(x)!==check.value)return x;
+     const next={...x};if(value)next.memo=value;else delete next.memo;
+     return next;
+    });
+    save({...profile,favorites});note=value;displayNote();edit.focus({preventScroll:true});
+    text('favorite-status',note?'メモを保存しました。':'メモを削除しました。');
+   }catch(e){alert(String(e));}
+  }
+  const saveNote=document.createElement('button'),cancelNote=document.createElement('button'),deleteNote=document.createElement('button');
+  saveNote.type=cancelNote.type=deleteNote.type='button';
+  saveNote.textContent='決定';cancelNote.textContent='キャンセル';deleteNote.textContent='削除';
+  edit.onclick=()=>{field.value=note;deleteNote.hidden=!note;edit.hidden=true;editor.hidden=false;field.focus();};
+  cancelNote.onclick=()=>{displayNote();edit.focus({preventScroll:true});};
+  deleteNote.onclick=()=>{if(confirm('このメモを削除しますか？'))commitNote('');};
+  saveNote.onclick=()=>{
+   const value=field.value.trim();
+   if(value)commitNote(value);else if(note)deleteNote.onclick();else cancelNote.onclick();
   };
-  editor.append(field,saveMemo);actions.append(edit);card.append(actions,editor);container.append(card);
+  displayNote();editor.append(field,deleteNote,cancelNote,saveNote);card.append(edit,editor);container.append(card);
  }
  bulk.disabled=!rows.length;tickFavorites();
 }
