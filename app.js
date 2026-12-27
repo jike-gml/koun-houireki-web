@@ -1183,13 +1183,20 @@ drop.onclick=()=>{
  setBulk(false);renderFavoriteList();text('favorite-status',count+'件を解除しました。');
  if(!favoriteItems().length)closeFavoritePanel();
 };
+function notePrompt(clock){
+ return clock.dataset.state==='past'?'この日の出来事をメモする':'タップしてメモを編集';
+}
 function tickFavorites(){
  clearTimeout(favTimer);
  const now=Date.now();
- for(const {clock,f} of rows){
+ for(const {clock,f,card,edit} of rows){
   const [s,state]=favoriteClock(f,now);
   if(clock.textContent!==s)clock.textContent=s;
-  if(clock.dataset.state!==state)clock.dataset.state=state;
+  if(clock.dataset.state!==state){
+   clock.dataset.state=state;
+   card.classList.toggle('fav-ended',state==='past');
+   if(edit.dataset.empty==='true')edit.textContent=notePrompt(clock);
+  }
  }
  if(!document.hidden)favTimer=setTimeout(tickFavorites,60000-now%60000+30);
 }
@@ -1230,13 +1237,13 @@ function renderFavoriteList(){
   }
   right.append(clock);open.append(left,right);
   open.onclick=()=>editingFav?check.click():openFavorite(f);
-  card.append(check,open);rows.push({check,card,clock,f,open});
-  const edit=document.createElement('button');edit.type='button';edit.className='fav-note';
+  card.append(check,open);
+  const edit=document.createElement('button');edit.type='button';edit.className='fav-note';rows.push({check,card,clock,f,open,edit});
   const editor=document.createElement('div');editor.hidden=true;editor.className='favorite-memo-editor';
   const field=document.createElement('textarea');field.maxLength=120;field.setAttribute('aria-label','お気に入りのメモ');
   let note=f.memo||'';
   function displayNote(){
-   edit.dataset.empty=String(!note);edit.textContent=note||'タップしてメモを編集';edit.setAttribute('aria-label',note?'メモを編集 '+note:'メモを追加');
+   edit.dataset.empty=String(!note);edit.textContent=note||notePrompt(clock);edit.setAttribute('aria-label',note?'メモを編集 '+note:'メモを追加');
    editor.hidden=true;edit.hidden=false;
   }
   function commitNote(value){
@@ -1318,6 +1325,52 @@ favoriteTab.addEventListener('keydown',e=>{
  try{save({...profile,favoriteDock:next});}catch(err){text('favorite-status',String(err));}
 });
 if(typeof window!=='undefined')window.addEventListener?.('resize',()=>{if(!favoriteTab.hidden&&!tabDragging)placeFavoriteTab();});
+
+// The floating control sits outside the sliding daily deck.
+const homeTop=document.createElement('button');
+homeTop.type='button';homeTop.id='home-return';
+homeTop.setAttribute('aria-label','ホームの先頭へ戻る');
+homeTop.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg>';
+document.body.append(homeTop);
+const homeFoot=document.querySelector('nav.foot');
+function positionHomeTop(){
+ const bottom=Math.max(0,window.innerHeight-homeFoot.getBoundingClientRect().top)+12;
+ const top=window.innerHeight-bottom-44;
+ const tab=favoriteTab.hidden?null:favoriteTab.getBoundingClientRect();
+ const overlap=tab&&favoriteTab.dataset.side==='right'&&tab.bottom+8>top&&tab.top<top+52;
+ homeTop.style.bottom=(overlap?window.innerHeight-tab.top+8:bottom)+'px';
+}
+function showHomeTop(){
+ const visible=screen==='daily'&&!editLayout&&window.scrollY>=150;
+ if(visible===homeTop.classList.contains('shown'))return;
+ if(visible)positionHomeTop();
+ homeTop.classList.toggle('shown',visible);
+ homeTop.disabled=!visible;
+}
+let returnFrame=0;
+function stopHomeReturn(){cancelAnimationFrame(returnFrame);returnFrame=0;}
+homeTop.onclick=()=>{
+ stopHomeReturn();
+ const start=window.scrollY,time=performance.now();
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){window.scrollTo(0,0);return;}
+ function scrollStep(now){
+  if(screen!=='daily'||editLayout)return;
+  const t=Math.min(1,Math.max(0,(now-time)/400));
+  window.scrollTo(0,Math.round(start*(1-t)**3));
+  returnFrame=t<1?requestAnimationFrame(scrollStep):0;
+ }
+ returnFrame=requestAnimationFrame(scrollStep);
+};
+for(const event of ['pointerdown','wheel','keydown'])window.addEventListener(event,stopHomeReturn,{passive:true});
+window.addEventListener('scroll',showHomeTop,{passive:true});
+window.addEventListener('resize',positionHomeTop);
+window.addEventListener('pageshow',showHomeTop);
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(positionHomeTop).observe(homeFoot);
+new MutationObserver(()=>{showHomeTop();if(homeTop.classList.contains('shown'))positionHomeTop();})
+ .observe(favoriteTab,{attributes:true,attributeFilter:['hidden','style','data-side']});
+new MutationObserver(showHomeTop).observe(document.body,{attributes:true,attributeFilter:['class']});
+new MutationObserver(showHomeTop).observe($('daily'),{attributes:true,attributeFilter:['hidden']});
+showHomeTop();
 
 applyCardOrder();refreshEditor();theme();renderActions();render();
 setTimeout(()=>document.getElementById('launch-mark')?.remove(),1450);
