@@ -2,7 +2,7 @@ import {seasonalInfo,twelveAction,seasonalAdvice,purposes,calendarMarkers,marker
 import {initializeRadar} from './radar.js';
 import {createDayTransition,createContentFade} from './day-motion.js';
 import {initializeMap} from './map.js';
-import {cardIds,validateCardLayout,validateFavorites,validateFavoriteDock,favoriteKey,restoreProfile,directions,directionBounds,labels,stars,ordinal,parseBirthInput,shift,jstDate,needsSide,birthStar,evaluateDay,evaluateLongOuting,evaluateHour,hourSegments,hourRecommendations,coordinates} from './engine.js';
+import {cardIds,validateCardLayout,validateFavorites,validateFavoriteDock,favoriteKey,restoreProfile,directions,directionBounds,labels,stars,ordinal,parseBirthInput,shift,jstDate,jstMinute,needsSide,birthStar,evaluateDay,evaluateLongOuting,evaluateHour,hourSegments,hourRecommendations,coordinates} from './engine.js';
                                                                                                             
 
 const $=(id       )            =>{const el=document.getElementById(id);if(!el)throw Error('画面要素がありません');return el;};
@@ -783,10 +783,10 @@ btn('settings-register-home').onclick=()=>{dlg.close();mapController?.openHome()
 // 旧版の2枚の表示順を引き継ぎ、追加カードを末尾に置く。
 function currentLayout()            {
  if(profile.cardLayout)return validateCardLayout(profile.cardLayout);
- const order         =profile.cardOrder==='omen-first'?['omen','action','direction','longOuting','week']:[...cardIds];
+ const order         =profile.cardOrder==='omen-first'?['omen','action','direction','longOuting','week','ranking']:[...cardIds];
  return {order,hidden:['action']};
 }
-const cardNames                      ={action:'開運行動',omen:'次の吉兆まで',direction:'方位メモ',longOuting:'長期外出方位',week:'今週の吉兆'};
+const cardNames                      ={action:'開運行動',omen:'次の吉兆まで',direction:'方位メモ',longOuting:'長期外出方位',week:'今週の吉兆',ranking:'7日間の金運ランキング'};
 let editLayout                =null;
 function displayLayout()            {return editLayout??currentLayout();}
 function applyCardOrder(){
@@ -825,7 +825,64 @@ function directionMemo(r,date,hour,hasBirth){
  if(Object.keys(r.caution).length)notes.push('注意方位は'+list(r.caution)+'です。');
  return notes.join('');
 }
+let rankCache=null,rankTimer;
+function renderRanking(){
+ clearTimeout(rankTimer);
+ if(screen!=='daily'||document.hidden)return;
+ const now=jstMinute(),today=now.slice(0,10);
+ const days=Array.from({length:7},(_,i)=>shift(today,i)).filter(inRange);
+ const listEl=$('rank-list'),note=$('rank-note');
+ text('rank-period',days.length?dateRange(days[0],days.at(-1)):'対応期間外');
+ if(!profile.birth||!days.length){
+  rankCache=null;listEl.replaceChildren();
+  note.textContent=profile.birth?'対応期間は2026〜2027年です。':'生年月日を設定すると、おすすめの時間帯を表示します。';
+  return;
+ }
+ const key=[profile.birth,profile.side,today].join('/');
+ if(!rankCache||rankCache.key!==key||now<rankCache.now||now>=rankCache.next){
+  const picks=hourRecommendations(profile.birth,profile.side,days,now);
+  const next=hourSegments(today,0,1440).concat(Array.from({length:12},(_,i)=>String(1+i*2).padStart(2,'0')+':00'))
+    .filter(t=>t>now.slice(11)).sort()[0];
+  rankCache={key,now,next:today+'T'+next,picks};
+ }
+ const delay=Date.parse(rankCache.next+':00+09:00')-Date.now();
+ rankTimer=setTimeout(renderRanking,Math.max(100,delay+50));
+ const picks=rankCache.picks;
+ note.textContent=picks.length?'':'この期間に残っている吉方位の候補はありません。';
+ const signature=JSON.stringify(picks.map(c=>[c,hasFavorite(c),c.date===today&&c.minute<=now.slice(11)]));
+ if(listEl.dataset.signature===signature&&listEl.childElementCount===picks.length)return;
+ listEl.dataset.signature=signature;listEl.replaceChildren();
+ picks.forEach((c,i)=>{
+  const f={date:c.date,minute:c.minute,end:c.end};
+  const row=document.createElement('div');row.className='rank-row';
+  const open=document.createElement('button');open.type='button';open.className='rank-open';
+  const medal=svg('svg',{viewBox:'0 0 28 32',width:28,height:32,'aria-hidden':'true'});
+  medal.append(svg('path',{d:'M6 18L3 31L10 28L14 32L18 28L25 31L22 18Z',fill:'currentColor'}),svg('circle',{cx:14,cy:13,r:12,fill:'currentColor'}),svg('circle',{cx:14,cy:13,r:10,fill:'none',stroke:'#fff9'}));
+  const num=svg('text',{x:14,y:18,'text-anchor':'middle',fill:'#251e14','font-size':14,'font-weight':700});num.textContent=String(i+1);medal.append(num);
+  const when=document.createElement('span'),time=document.createElement('small');
+  when.textContent=fmt(c.date).replace(/^.*年/,'');time.textContent=c.minute+'〜'+c.end;when.append(time);
+  const info=document.createElement('span'),score=document.createElement('strong'),way=document.createElement('button');
+  score.className='lv'+c.score;score.textContent=fiveStars(c.score)+' '+labels[c.score];
+  way.textContent='吉 '+c.directions.join('・');info.append(score);
+  way.type='button';way.className='rank-way';way.setAttribute('aria-label',fmt(c.date)+' '+c.minute+'の吉方位を幸運レーダーで確認');
+  way.onclick=()=>{dayTransition.cancel();radarFade.cancel();date=f.date;selectedHour=f;radar=true;setScreen('daily');window.scrollTo(0,0);};
+  if(c.date===today&&c.minute<=now.slice(11)){
+   const live=document.createElement('small');live.className='rank-live';live.textContent='今がチャンス';when.append(live);
+  }
+  open.append(medal,when,info);
+  open.setAttribute('aria-label',(i+1)+'位 '+fmt(c.date)+' '+time.textContent+' 星'+c.score+'つ '+labels[c.score]+' '+way.textContent+'の詳細');
+  open.onclick=()=>{dayTransition.cancel();radarFade.cancel();openFavorite(f);};
+  const heart=document.createElement('button');heart.type='button';heart.className='rank-heart';
+  setFavoriteButton(heart,f);heart.textContent=hasFavorite(f)?'♥':'♡';
+  heart.onclick=()=>toggleFavorite(f);
+  row.append(open,way,heart);listEl.append(row);
+ });
+}
+document.addEventListener('visibilitychange',renderRanking);
+window.addEventListener('pageshow',renderRanking);
+
 function renderExtraCards(r            ){
+ renderRanking();
  text('direction-title','方位メモ');
  const memo=directionMemo(r,date,selectedHour,!!profile.birth);
  const ending=document.createElement('span');

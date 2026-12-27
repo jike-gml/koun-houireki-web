@@ -1,6 +1,6 @@
                                                             
                                             
-export const cardIds = ['action','omen','direction','longOuting','week']         ;
+export const cardIds = ['action','omen','direction','longOuting','week','ranking']         ;
                                             
                                                            
 export function validateCardLayout(v        )            {
@@ -313,8 +313,8 @@ export function bearingDistance(a                        ,b                     
                                 
                                                                                                
   
-// 各日から最高評価の時間帯を一つ選び、5日間の上位候補を返す。
-export function hourRecommendations(birth       ,side          ,dates         )                      {
+// 各日から最高評価の時間帯を一つ選び、対象期間の上位候補を返す。
+export function hourRecommendations(birth       ,side          ,dates,cutoff=null)                      {
   const slots=[[0,60],...Array.from({length:11},(_,i)=>[60+i*120,180+i*120]),[1380,1440]];
                                                                         
   const compare=(a          ,b          )=>b.score-a.score||b.strength-a.strength||
@@ -326,7 +326,9 @@ export function hourRecommendations(birth       ,side          ,dates         ) 
     for(const [start,end] of slots){
       const cuts=hourSegments(date,start,end);
       for(let i=0;i<cuts.length-1;i++){
-        const minute=cuts[i],until=cuts[i+1],r=evaluateHour(birth,side,date,minute);
+        const minute=cuts[i],until=cuts[i+1];
+        if(cutoff&&date+'T'+until<=cutoff)continue;
+        const r=evaluateHour(birth,side,date,minute);
         if(!Object.keys(r.good).length)continue;
         const dirs=directions.filter(d=>r.good[d]===r.score);
         const c          ={date,minute,end:until,score:r.score,directions:dirs,

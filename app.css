@@ -809,3 +809,21 @@ body.card-editing #home-return,body:has(dialog[open]) #home-return{display:none}
 
 /* Keep vertical scrolling and pinch zoom available during sheet gestures. */
 .favorite-dialog{touch-action:pan-y pinch-zoom}
+
+/* Seven-day ranking */
+.rank-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(70px,30%) 40px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);--medal:#d3a451}
+.rank-row:first-child{background:#d6aa461a;border-radius:8px 8px 0 0}
+.rank-row:nth-child(2){--medal:#b3bfcd}
+.rank-row:nth-child(3){--medal:#cc8d63}
+.rank-row button{background:transparent;border:0;padding:0;min-width:0;min-height:44px;font:600 13px/1.45 var(--koun-gothic);color:var(--txt)}
+.rank-row .rank-open{display:grid;grid-template-columns:30px minmax(0,1fr);text-align:left;align-items:center;gap:1px 5px}
+.rank-open svg{grid-row:1/3;color:var(--medal)}
+.rank-open small{display:block;font-size:12px}
+.rank-open strong{white-space:nowrap;font-size:12px;letter-spacing:0}
+.rank-open .lv1{color:var(--l1)}.rank-open .lv2{color:var(--l2)}.rank-open .lv3,.rank-row .rank-way,.rank-live{color:var(--good)}.rank-open .lv4{color:var(--l4)}.rank-open .lv5{color:var(--l5)}
+.rank-row .rank-way{text-decoration:underline;text-underline-offset:4px;line-height:1.7;overflow-wrap:anywhere}
+.rank-row .rank-heart{font-size:22px;color:var(--gold)}
+.rank-row .rank-heart[aria-pressed=true]{color:var(--warn)}
+.rank-help,#rank-note{font-size:12px;line-height:1.6;color:var(--soft);margin-top:8px}
+.rank-help summary{cursor:pointer}
+#rank-note:empty{display:none}
