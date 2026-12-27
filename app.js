@@ -1173,14 +1173,7 @@ function renderFavoriteList(){
   const left=document.createElement('span');left.className='fav-plate';
   const method=document.createElement('span');method.textContent=f.minute?'年月日時盤':'日盤';
   method.className='fav-kind';
-  if(r){
-   left.append(mini(r));
-   for(const [label,ways] of [['吉',r.good],['注',r.caution]]){
-    const line=document.createElement('span'),dirs=directions.filter(d=>d in ways);
-    line.textContent=label+' '+(dirs.length>2?dirs.slice(0,2).join('・')+'他'+(dirs.length-2):list(ways));
-    line.title=list(ways);left.append(line);
-   }
-  }else left.append('未設定');
+  if(r)left.append(mini(r));else left.append('未設定');
   left.append(method);
   const right=document.createElement('span');right.className='fav-info';
   const heading=document.createElement('strong');heading.textContent=fmt(f.date);
@@ -1188,7 +1181,12 @@ function renderFavoriteList(){
   if(f.minute){const time=document.createElement('span');time.className='fav-time';time.textContent=f.minute+'〜'+f.end;right.append(time);}
   const score=document.createElement('span');score.className='fortune-score lv'+(r?.score??1);score.textContent=r?fiveStars(r.score)+' '+labels[r.score]:'生年月日を設定';
   const clock=document.createElement('span');clock.className='fav-clock';
-  right.append(score,clock);open.append(left,right);
+  right.append(score);
+  if(r){
+   const info=document.createElement('span');info.className='cal-day-ways';
+   ways(info,r);right.append(info);
+  }
+  right.append(clock);open.append(left,right);
   open.onclick=()=>editingFav?check.click():openFavorite(f);
   card.append(check,open);rows.push({check,card,clock,f,open});
   const edit=document.createElement('button');edit.type='button';edit.className='fav-note';
@@ -1196,7 +1194,7 @@ function renderFavoriteList(){
   const field=document.createElement('textarea');field.maxLength=120;field.setAttribute('aria-label','お気に入りのメモ');
   let note=f.memo||'';
   function displayNote(){
-   edit.dataset.empty=String(!note);edit.textContent=note||'メモ';edit.setAttribute('aria-label',note?'メモを編集 '+note:'メモを追加');
+   edit.dataset.empty=String(!note);edit.textContent=note||'タップしてメモを編集';edit.setAttribute('aria-label',note?'メモを編集 '+note:'メモを追加');
    editor.hidden=true;edit.hidden=false;
   }
   function commitNote(value){
