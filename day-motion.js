@@ -15,6 +15,11 @@ export function createContentFade(targets              ) {
  return {run,cancel};
 }
 
+// 下部ナビゲーションより下にカードを描画しないための切り取り量。
+export function deckBottomClip(stage                           ,footerTop       ){
+ return Math.max(0,Math.min(stage.bottom-stage.top,stage.bottom-footerTop));
+}
+
 // 表示済みのカードを背面に残し、新しい日を手前に重ねる。
 export function createDayTransition(stage            ,deck            ,date            ) {
  let stop                =null;
@@ -47,6 +52,17 @@ export function createDayTransition(stage            ,deck            ,date     
   const dateParent=date.parentElement;
   update();
   stage.append(back);dateParent.append(oldDate);
+  const doc=stage.ownerDocument,view=doc?.defaultView,footer=doc?.querySelector?.('.foot');
+  const updateClip=()=>{
+   if(!footer)return;
+   const bottom=deckBottomClip(stage.getBoundingClientRect(),footer.getBoundingClientRect().top);
+   stage.style.setProperty('--deck-bottom-clip',bottom+'px');
+  };
+  updateClip();
+  view?.addEventListener('scroll',updateClip,{passive:true,capture:true});
+  view?.addEventListener('resize',updateClip);
+  view?.visualViewport?.addEventListener('resize',updateClip);
+  view?.visualViewport?.addEventListener('scroll',updateClip);
   stage.dataset.transitioning='true';
   if(direction<0)stage.dataset.motionDirection='past';
   const animations            =[];
@@ -55,6 +71,11 @@ export function createDayTransition(stage            ,deck            ,date     
    if(done)return;done=true;
    if(frame)cancelAnimationFrame(frame);
    for(const a of animations){a.onfinish=null;a.oncancel=null;a.cancel();}
+   view?.removeEventListener('scroll',updateClip,true);
+   view?.removeEventListener('resize',updateClip);
+   view?.visualViewport?.removeEventListener('resize',updateClip);
+   view?.visualViewport?.removeEventListener('scroll',updateClip);
+   stage.style.removeProperty('--deck-bottom-clip');
    back.remove();oldDate.remove();delete stage.dataset.transitioning;delete stage.dataset.motionDirection;
    if(stop===cleanup)stop=null;
    if(!keep)restore?.();
@@ -67,10 +88,10 @@ export function createDayTransition(stage            ,deck            ,date     
    // 背面のカードは下へ8px沈み、手前に出るときに元の位置へ戻る。
    let incoming          ;
    if(direction<0){
-    animations.push(deck.animate([{transform:'translateY(8px) scale(.96)',filter:'brightness(.85)'},{transform:'scale(1)',filter:'brightness(1)'}],timing));
+    animations.push(deck.animate([{transform:'translateY(8px) scale(.96)'},{transform:'scale(1)'}],timing));
     incoming=back.animate([{transform:'translateX(0)'},{transform:'translateX('+offset+'px)'}],timing);
    }else{
-    animations.push(back.animate([{transform:'scale(1)',filter:'brightness(1)'},{transform:'translateY(8px) scale(.96)',filter:'brightness(.85)'}],timing));
+    animations.push(back.animate([{transform:'scale(1)'},{transform:'translateY(8px) scale(.96)'}],timing));
     incoming=deck.animate([{transform:'translateX('+offset+'px)',opacity:1},{transform:'translateX(0)',opacity:1}],timing);
    }
    animations.push(incoming,date.animate([{opacity:0},{opacity:1}],timing),
