@@ -746,3 +746,13 @@ body.card-editing .daily-cards .card-footer{display:flex;gap:6px;right:14px;bott
 .daily-cards .card-step{width:40px;height:40px;min-height:40px;padding:0;border:1px solid var(--gold);color:var(--gold);font-size:21px;line-height:1}
 .daily-cards .card-step[hidden]{display:none}
 .daily-cards .card-step:disabled{opacity:.35}
+
+/* Keep the direction memo aligned with its heading, including slide copies. */
+:is(#direction-memo,[data-motion-id="direction-memo"]) {
+ text-align:justify;
+ text-justify:inter-character;
+ text-align-last:left;
+ line-break:strict;
+ text-wrap:pretty;
+}
+.direction-memo-ending {white-space:nowrap}
