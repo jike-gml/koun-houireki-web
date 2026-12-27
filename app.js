@@ -862,7 +862,7 @@ function renderRanking(){
   medal.append(svg('path',{d:'M6 18L3 31L10 28L14 32L18 28L25 31L22 18Z',fill:'currentColor'}),svg('circle',{cx:14,cy:13,r:12,fill:'currentColor'}),svg('circle',{cx:14,cy:13,r:10,fill:'none',stroke:'#fff9'}));
   const num=svg('text',{x:14,y:18,'text-anchor':'middle',fill:'#251e14','font-size':14,'font-weight':700});num.textContent=String(i+1);medal.append(num);
   const when=document.createElement('span'),time=document.createElement('small');
-  when.textContent=fmt(c.date).replace(/^.*年/,'');time.textContent=c.minute+'〜'+c.end;when.append(time);
+  when.className='rank-date';time.className='rank-time';when.textContent=fmt(c.date).replace(/^.*年/,'');time.textContent=c.minute+'〜'+c.end;when.append(time);
   const info=document.createElement('span'),score=document.createElement('strong'),way=document.createElement('button');
   score.className='lv'+c.score;score.textContent=fiveStars(c.score)+' '+labels[c.score];
   way.textContent='吉 '+c.directions.join('・');info.append(score);
@@ -871,11 +871,11 @@ function renderRanking(){
   if(c.date===today&&c.minute<=now.slice(11)){
    const live=document.createElement('small');live.className='rank-live';live.textContent='今がチャンス';when.append(live);
   }
-  open.append(medal,when,info);
+  const badge=document.createElement('span');badge.className='rank-medal';badge.append(medal);open.append(badge,when,info);
   open.setAttribute('aria-label',(i+1)+'位 '+fmt(c.date)+' '+time.textContent+' 星'+c.score+'つ '+labels[c.score]+' '+way.textContent+'の詳細');
   open.onclick=()=>{dayTransition.cancel();radarFade.cancel();openFavorite(f);};
   const heart=document.createElement('button');heart.type='button';heart.className='rank-heart';
-  setFavoriteButton(heart,f);heart.textContent=hasFavorite(f)?'♥':'♡';
+  setFavoriteButton(heart,f);heart.replaceChildren(svg('svg',{viewBox:'0 0 24 24',class:'heart-icon','aria-hidden':'true',focusable:'false'}));heart.firstElementChild.append(svg('path',{d:'M12 20.5 4.3 13C-.4 8.4 5.9 2.3 10.3 6.6L12 8.3l1.7-1.7c4.4-4.3 10.7 1.8 6 6.4Z'}));
   heart.onclick=()=>toggleFavorite(f);
   row.append(open,way,heart);listEl.append(row);
  });
