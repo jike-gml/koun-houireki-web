@@ -865,7 +865,7 @@ function renderRanking(){
   when.className='rank-date';time.className='rank-time';when.textContent=fmt(c.date).replace(/^.*年/,'');time.textContent=c.minute+'〜'+c.end;when.append(time);
   const info=document.createElement('span'),score=document.createElement('strong'),way=document.createElement('button');
   score.className='lv'+c.score;score.textContent=fiveStars(c.score)+' '+labels[c.score];
-  way.textContent='吉 '+c.directions.join('・');info.append(score);
+  way.textContent='吉方位：'+c.directions.join('・');info.append(score);
   way.type='button';way.className='rank-way';way.setAttribute('aria-label',fmt(c.date)+' '+c.minute+'の吉方位を幸運レーダーで確認');
   way.onclick=()=>{dayTransition.cancel();radarFade.cancel();date=f.date;selectedHour=f;radar=true;setScreen('daily');window.scrollTo(0,0);};
   if(c.date===today&&c.minute<=now.slice(11)){

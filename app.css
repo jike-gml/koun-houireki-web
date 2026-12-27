@@ -868,3 +868,11 @@ body.card-editing #home-return,body:has(dialog[open]) #home-return{display:none}
  .rank-compass { right:37px; width:36px; }
  .rank-compass .mini-compass { width:36px; max-width:36px; }
 }
+
+/* ランキングでは吉方位の区画だけ輪郭を強調する。 */
+.rank-compass .mini-good { stroke:var(--good); stroke-width:3; stroke-linejoin:round; }
+.rank-row .rank-way { color:var(--soft); text-decoration:none; letter-spacing:.08em; font-weight:400; }
+.rank-row .rank-way:focus-visible { text-decoration:underline; }
+@media (hover:hover) {
+ .rank-row .rank-way:hover { text-decoration:underline; }
+}
