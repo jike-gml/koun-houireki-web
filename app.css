@@ -675,7 +675,7 @@ html {scrollbar-gutter:stable;}
 .favorite-dialog .compact-fav{position:relative;padding:5px;border-radius:0;container-type:inline-size;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
 .compact-fav::after{content:"";position:absolute;top:-1px;right:-1px;width:12px;height:12px;background:linear-gradient(45deg,transparent 45%,var(--line) 46%);pointer-events:none}
 .compact-fav.marked::after{background:linear-gradient(45deg,transparent 39%,#bf922f 40%)}
-.compact-fav .favorite-card-open{grid-template-columns:34% minmax(0,1fr);align-items:center;gap:5px;padding:0;background:none;min-width:0}
+.compact-fav .favorite-card-open{grid-template-columns:28.9% minmax(0,1fr);align-items:center;gap:11px;padding:0;background:none;min-width:0}
 .favorite-card-open .fav-plate,.favorite-card-open .fav-info{display:flex;flex-direction:column;white-space:nowrap;align-items:center;justify-content:space-evenly;min-width:0}
 .favorite-card-open .fav-plate>span{font:600 clamp(9.9px,4.015cqw,11px)/13.2px var(--koun-gothic);color:var(--txt)}
 .fav-plate .mini-compass{display:block;box-sizing:content-box;height:75.9px;width:69.575px;padding:4px 0}
@@ -695,7 +695,9 @@ html {scrollbar-gutter:stable;}
 #fav-drop{position:sticky;bottom:0;z-index:4;width:100%;background:#a43838;color:white;margin-top:10px;padding:11px;border-radius:12px}
 #fav-drop:disabled{background:#716866}
 @media(max-width:350px){.favorite-dialog[open]{width:96vw;padding-inline:9px}.favorite-header h2{font-size:17px}}
+.compact-fav .favorite-card-open::after{content:"";position:absolute;left:calc(28.9% + 5px);top:5px;bottom:5px;width:1px;background:var(--line);pointer-events:none}
 .compact-fav .fav-plate{letter-spacing:0}
+.compact-fav .fav-plate .mini-compass{max-width:100%}
 :root[data-theme=dark] .fav-clock[data-state=live]{color:#8de3cc}
 :root[data-theme=dark] .fav-clock:is([data-state=near],[data-state=soon]){color:#f6d493}
 :root[data-theme=dark] .fav-clock[data-state=past]{color:#c3cdd5}
@@ -738,3 +740,9 @@ body:has(#daily:not([hidden])) .foot button{border-radius:13.5px}
 body:has(#daily:not([hidden])) .favorite-tab[data-side=right]{border-radius:13.5px 0 0 13.5px}
 body:has(#daily:not([hidden])) .favorite-tab[data-side=left]{border-radius:0 13.5px 13.5px 0}
 :is(#daily,[data-motion-id=daily]) .today-tag{border-radius:9px}
+
+body.card-editing .daily-cards > .block{padding-bottom:60px}
+body.card-editing .daily-cards .card-footer{display:flex;gap:6px;right:14px;bottom:12px}
+.daily-cards .card-step{width:40px;height:40px;min-height:40px;padding:0;border:1px solid var(--gold);color:var(--gold);font-size:21px;line-height:1}
+.daily-cards .card-step[hidden]{display:none}
+.daily-cards .card-step:disabled{opacity:.35}
