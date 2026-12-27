@@ -131,7 +131,7 @@
  --daily-surface:#202b36;
  --daily-border:#52616e;
  margin:8px 0 12px;
- padding:15px;
+ padding:16px;
  border:1px solid var(--daily-border);
  border-radius:16px;
  background:var(--daily-surface);
@@ -313,7 +313,7 @@ body :is(input:not([type=checkbox]),textarea,[contenteditable=true]) {
 
 /* カード見出しの下線を左右のカード端まで伸ばす。 */
 .daily-cards > .block {
- --card-inset:15px;
+ --card-inset:16px;
  padding:var(--card-inset) var(--card-inset) 60px;
 }
 .daily-cards .card-title-row {
@@ -503,6 +503,10 @@ body.card-editing .card-reorder {border:1px solid var(--gold);place-items:center
 .launch-mark,:root[data-theme=light] .launch-mark {background:#ffffff;color:#735622;}
 
 /* 日付は同じ位置で切り替え、カード群だけを左右から重ねる。 */
+/* Offset only the home deck against main's responsive horizontal padding. */
+@media (min-width:350.01px) {
+ .daily-deck-stage {margin-inline:calc(12px - clamp(12px,4.5vw,22px));}
+}
 .daily-deck-stage,.daily-deck {position:relative;display:flow-root;}
 .daily-deck-stage[data-transitioning=true] {overflow:clip;overflow-clip-margin:100vw;}
 .daily-deck-stage[data-transitioning=true] > .daily-deck:not(.daily-deck-back) {
@@ -758,21 +762,21 @@ body.card-editing .daily-cards .card-footer{display:flex;gap:6px}
 .direction-memo-ending {white-space:nowrap}
 
 @supports (clip-path:polygon(evenodd,0 0,100% 0,0 100%)) {
-/* 1px gold rule, 10px from the outer edge (including the 1px card border).
-   Parallel 45-degree cuts: 12 - (2 - sqrt(2)) * 10 = 6.14px. */
+/* 1px gold rule, 6px from the outer edge (including the 1px card border).
+   Parallel 45-degree cuts: 12 - (2 - sqrt(2)) * 6 = 8.49px. */
 .daily-frame {position:relative}
 .daily-frame::before,.daily-cards > .block::before {
  content:"";
  position:absolute;
- inset:9px;
+ inset:5px;
  z-index:1;
  pointer-events:none;
  background:#d0b376;
  clip-path:polygon(evenodd,
-  6.14px 0,calc(100% - 6.14px) 0,100% 6.14px,100% calc(100% - 6.14px),
-  calc(100% - 6.14px) 100%,6.14px 100%,0 calc(100% - 6.14px),0 6.14px,6.14px 0,
-  6.56px 1px,1px 6.56px,1px calc(100% - 6.56px),6.56px calc(100% - 1px),
-  calc(100% - 6.56px) calc(100% - 1px),calc(100% - 1px) calc(100% - 6.56px),
-  calc(100% - 1px) 6.56px,calc(100% - 6.56px) 1px,6.56px 1px);
+  8.49px 0,calc(100% - 8.49px) 0,100% 8.49px,100% calc(100% - 8.49px),
+  calc(100% - 8.49px) 100%,8.49px 100%,0 calc(100% - 8.49px),0 8.49px,8.49px 0,
+  8.90px 1px,1px 8.90px,1px calc(100% - 8.90px),8.90px calc(100% - 1px),
+  calc(100% - 8.90px) calc(100% - 1px),calc(100% - 1px) calc(100% - 8.90px),
+  calc(100% - 1px) 8.90px,calc(100% - 8.90px) 1px,8.90px 1px);
 }
 }
