@@ -131,7 +131,7 @@
  --daily-surface:#202b36;
  --daily-border:#52616e;
  margin:8px 0 12px;
- padding:clamp(10px,3vw,16px);
+ padding:15px;
  border:1px solid var(--daily-border);
  border-radius:16px;
  background:var(--daily-surface);
@@ -245,7 +245,7 @@ body.card-editing .card-reorder {border-color:var(--gold);color:var(--gold);}
 body.card-editing .daily-cards > .block {padding-right:calc(14px + 3pt);}
 body.card-editing .daily-cards h2 {padding-right:30px;}
 .card-remove {
- position:absolute;top:6px;right:6px;width:36px;min-height:36px;padding:0;
+ position:absolute;top:var(--card-inset);right:var(--card-inset);width:36px;min-height:36px;padding:0;
  border:1px solid var(--line);border-radius:9px;color:var(--soft);background:var(--panel);
 }
 body.card-editing .card-dragging {border-color:var(--gold);box-shadow:0 8px 24px #0008!important;}
@@ -313,8 +313,8 @@ body :is(input:not([type=checkbox]),textarea,[contenteditable=true]) {
 
 /* カード見出しの下線を左右のカード端まで伸ばす。 */
 .daily-cards > .block {
- --card-inset:calc(14px + 3pt);
- padding:calc(12px + 3pt) var(--card-inset) 46px;
+ --card-inset:15px;
+ padding:var(--card-inset) var(--card-inset) 60px;
 }
 .daily-cards .card-title-row {
  margin:0 0 8px;padding:0 0 5px;
@@ -325,7 +325,7 @@ body :is(input:not([type=checkbox]),textarea,[contenteditable=true]) {
 }
 :root[data-theme=light] .daily-cards .card-title-row {border-bottom-color:#a9b7c2;}
 .daily-cards .card-footer {
- position:absolute;right:5px;bottom:5px;margin:0;
+ position:absolute;right:var(--card-inset);bottom:var(--card-inset);margin:0;
 }
 .daily-cards .card-reorder {
  width:40px;height:40px;min-height:40px;padding:0;
@@ -333,8 +333,8 @@ body :is(input:not([type=checkbox]),textarea,[contenteditable=true]) {
  line-height:1;border-radius:6px;
 }
 body.card-editing .daily-cards > .block {padding-right:var(--card-inset);}
-body.card-editing .daily-cards .card-title-row {padding-right:30px;}
-body.card-editing .daily-cards .omen-line {padding-right:30px;}
+body.card-editing .daily-cards .card-title-row {padding-right:42px;}
+body.card-editing .daily-cards .omen-line {padding-right:42px;}
 body.card-editing .daily-cards .card-title-row h2 {padding-right:0;}
 body.card-editing .card-reorder {border:1px solid var(--gold);place-items:center;}
 
@@ -742,7 +742,7 @@ body:has(#daily:not([hidden])) .favorite-tab[data-side=left]{border-radius:0 13.
 :is(#daily,[data-motion-id=daily]) .today-tag{border-radius:9px}
 
 body.card-editing .daily-cards > .block{padding-bottom:60px}
-body.card-editing .daily-cards .card-footer{display:flex;gap:6px;right:14px;bottom:12px}
+body.card-editing .daily-cards .card-footer{display:flex;gap:6px}
 .daily-cards .card-step{width:40px;height:40px;min-height:40px;padding:0;border:1px solid var(--gold);color:var(--gold);font-size:21px;line-height:1}
 .daily-cards .card-step[hidden]{display:none}
 .daily-cards .card-step:disabled{opacity:.35}
@@ -758,21 +758,21 @@ body.card-editing .daily-cards .card-footer{display:flex;gap:6px;right:14px;bott
 .direction-memo-ending {white-space:nowrap}
 
 @supports (clip-path:polygon(evenodd,0 0,100% 0,0 100%)) {
-/* 1px gold rule, 5px from the outer edge (including the 1px card border).
-   Parallel 45-degree cuts: 12 - (2 - sqrt(2)) * 5 = 9.07px. */
+/* 1px gold rule, 10px from the outer edge (including the 1px card border).
+   Parallel 45-degree cuts: 12 - (2 - sqrt(2)) * 10 = 6.14px. */
 .daily-frame {position:relative}
 .daily-frame::before,.daily-cards > .block::before {
  content:"";
  position:absolute;
- inset:4px;
+ inset:9px;
  z-index:1;
  pointer-events:none;
- background:#c4a054;
+ background:#d0b376;
  clip-path:polygon(evenodd,
-  9.07px 0,calc(100% - 9.07px) 0,100% 9.07px,100% calc(100% - 9.07px),
-  calc(100% - 9.07px) 100%,9.07px 100%,0 calc(100% - 9.07px),0 9.07px,9.07px 0,
-  9.49px 1px,1px 9.49px,1px calc(100% - 9.49px),9.49px calc(100% - 1px),
-  calc(100% - 9.49px) calc(100% - 1px),calc(100% - 1px) calc(100% - 9.49px),
-  calc(100% - 1px) 9.49px,calc(100% - 9.49px) 1px,9.49px 1px);
+  6.14px 0,calc(100% - 6.14px) 0,100% 6.14px,100% calc(100% - 6.14px),
+  calc(100% - 6.14px) 100%,6.14px 100%,0 calc(100% - 6.14px),0 6.14px,6.14px 0,
+  6.56px 1px,1px 6.56px,1px calc(100% - 6.56px),6.56px calc(100% - 1px),
+  calc(100% - 6.56px) calc(100% - 1px),calc(100% - 1px) calc(100% - 6.56px),
+  calc(100% - 1px) 6.56px,calc(100% - 6.56px) 1px,6.56px 1px);
 }
 }
