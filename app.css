@@ -669,3 +669,39 @@ html {scrollbar-gutter:stable;}
 .favorite-card-open .favorite-card-top{margin-left:auto;gap:4px;flex-wrap:nowrap;white-space:nowrap}
 .favorite-card-open .favorite-method{font-size:11px}
 .favorite-card-open .favorite-card-top .fortune-score{font-size:13px}
+
+/* Compact saved dates */
+#fav-edit{margin-left:auto;font:600 13px var(--koun-gothic);color:var(--gold)}
+.favorite-dialog .compact-fav{position:relative;padding:5px 6px;container-type:inline-size}
+.compact-fav .favorite-card-open{grid-template-columns:34% minmax(0,1fr);align-items:center;gap:5px;padding:0;background:none;min-width:0}
+.favorite-card-open .fav-plate,.favorite-card-open .fav-info{display:flex;flex-direction:column;white-space:nowrap;align-items:center;justify-content:space-evenly;min-width:0}
+.favorite-card-open .fav-plate>span{font:600 clamp(9px,3.65cqw,10px)/12px var(--koun-gothic);color:var(--txt)}
+.fav-plate .mini-compass{display:block;height:60px;width:55px}
+.fav-plate svg+span{color:var(--l3)!important}
+.fav-plate svg+span+span{color:var(--l5)!important}
+.favorite-card-open .fav-info{height:96px;align-items:stretch;font:600 13px/1.25 var(--koun-gothic)}
+.fav-info strong{font-size:clamp(12px,5.25cqw,16px);color:var(--txt);letter-spacing:0}
+.fav-info .fortune-score{font-size:13px;line-height:18px;text-align:left;align-self:flex-start}
+.fav-clock{display:block;text-align:center;background:#fff;color:#374151;font:700 clamp(12px,5cqw,15px)/26px var(--koun-gothic);border-radius:8px;letter-spacing:0}
+.fav-clock[data-state=live]{color:#116543}
+.fav-clock:is([data-state=near],[data-state=soon]){color:#895d0d}
+.fav-clock[data-state=past]{color:#666}
+.compact-fav .favorite-card-actions{position:absolute;right:5px;top:49px;margin:0}
+.compact-fav[data-kind=day] .favorite-card-actions{top:41px}
+.compact-fav .favorite-card-actions button{font-size:11px;min-height:24px;padding:0 4px}
+.favorite-card .favorite-memo{margin:3px 0 0}
+.favorite-card input[type=checkbox]{position:absolute;left:2px;top:2px;width:19px;height:19px;margin:0;accent-color:#aa7923;z-index:2}
+.favorite-card.marked{box-shadow:inset 0 0 0 2px #bf922f}
+.selecting .favorite-card-actions,.selecting .favorite-memo-editor{display:none}
+#fav-bar:not([hidden]){display:flex;align-items:center;justify-content:space-between;padding:4px;font-size:13px}
+#fav-bar button{font-size:13px}
+#fav-drop{position:sticky;bottom:0;z-index:4;width:100%;background:#a43838;color:white;margin-top:10px;padding:11px;border-radius:12px}
+#fav-drop:disabled{background:#716866}
+@media(max-width:350px){.favorite-dialog[open]{width:96vw;padding-inline:9px}.favorite-header h2{font-size:17px}}
+.compact-fav .fav-info{display:grid;grid-template-rows:24px 20px 24px 28px;align-items:center}
+.compact-fav[data-kind=day] .fav-info{grid-template-rows:34px 34px 28px}
+.compact-fav .favorite-card-actions{top:49px}
+.compact-fav[data-kind=day] .favorite-card-actions{top:44px}
+.compact-fav .fav-plate{letter-spacing:0}
+.selecting .compact-fav .fav-plate>span:first-child{padding-left:14px;font-size:9px}
+.compact-fav .favorite-card-actions button{padding:0 3px;height:24px;line-height:1}
