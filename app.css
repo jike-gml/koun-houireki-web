@@ -843,10 +843,22 @@ body.card-editing #home-return,body:has(dialog[open]) #home-return{display:none}
 .app-version { margin:16px 0 0; text-align:center; font-size:11px; line-height:1.5; color:var(--soft); }
 
 /* ランキングの順位と日付を読みやすく整える。 */
-.rank-row .rank-open { grid-template-columns:40px minmax(0,1fr); }
-.rank-medal { grid-row:1/3; display:grid; place-items:center; align-self:stretch; border-inline-start:1px solid var(--line); padding-inline:5px; margin-block:7px; color:var(--medal); }
+.rank-row { grid-template-columns:minmax(0,1fr) 40px; }
+.rank-row .rank-open { grid-column:1; grid-row:1; grid-template-columns:49px minmax(0,1fr) max-content 42px; gap:0 4px; }
+.rank-medal { display:grid; place-items:center; align-self:stretch; border-inline-end:1px solid var(--line); padding-inline:10px; margin-block:7px; color:var(--medal); }
 .rank-medal svg { display:block; color:var(--medal); }
-.rank-open .rank-date { font-size:calc(13px + 2pt); }
-.rank-open .rank-time { font-size:calc(12px + 2pt); }
+.rank-open .rank-date { font-size:calc(13px + 2pt); line-height:calc(1.45em - 3px); }
+.rank-open .rank-time { font-size:calc(12px + 2pt); line-height:calc(1.45em - 3px); }
+.rank-score { align-self:start; padding-top:2px; }
+.rank-compass .mini-compass { width:42px; max-width:42px; height:auto; }
+.rank-row .rank-way { grid-column:1; grid-row:2; justify-self:start; margin-left:57px; min-height:32px; font-size:12px; }
+.rank-row .rank-heart { grid-column:2; grid-row:1/3; }
 .heart-icon { display:block; width:1em; height:1em; margin:auto; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
 .rank-heart[aria-pressed=true] .heart-icon { fill:currentColor; }
+
+@media (max-width:360px) {
+ .rank-row { grid-template-columns:minmax(0,1fr) 34px; }
+ .rank-row .rank-open { grid-template-columns:49px minmax(0,1fr) minmax(52px,max-content) 36px; gap:0 3px; }
+ .rank-open strong { white-space:normal; }
+ .rank-compass .mini-compass { width:36px; max-width:36px; }
+}

@@ -871,7 +871,11 @@ function renderRanking(){
   if(c.date===today&&c.minute<=now.slice(11)){
    const live=document.createElement('small');live.className='rank-live';live.textContent='今がチャンス';when.append(live);
   }
-  const badge=document.createElement('span');badge.className='rank-medal';badge.append(medal);open.append(badge,when,info);
+  const badge=document.createElement('span');badge.className='rank-medal';badge.append(medal);
+  info.className='rank-score';
+  const compass=document.createElement('span');compass.className='rank-compass';
+  try{compass.append(mini(evaluateHour(profile.birth,profile.side,c.date,c.minute)));}catch{}
+  open.append(badge,when,info,compass);
   open.setAttribute('aria-label',(i+1)+'位 '+fmt(c.date)+' '+time.textContent+' 星'+c.score+'つ '+labels[c.score]+' '+way.textContent+'の詳細');
   open.onclick=()=>{dayTransition.cancel();radarFade.cancel();openFavorite(f);};
   const heart=document.createElement('button');heart.type='button';heart.className='rank-heart';
