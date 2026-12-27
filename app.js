@@ -2,7 +2,7 @@ import {seasonalInfo,twelveAction,seasonalAdvice,purposes,calendarMarkers,marker
 import {initializeRadar} from './radar.js';
 import {createDayTransition,createContentFade} from './day-motion.js';
 import {initializeMap} from './map.js';
-import {cardIds,validateCardLayout,validateFavorites,validateFavoriteDock,favoriteKey,restoreProfile,directions,directionBounds,labels,stars,ordinal,parseBirthInput,shift,jstDate,jstMinute,needsSide,birthStar,evaluateDay,evaluateLongOuting,evaluateHour,hourSegments,hourRecommendations,coordinates} from './engine.js';
+import {SUPPORTED_DATE_MIN,SUPPORTED_DATE_MAX,formatSupportedDate,cardIds,validateCardLayout,validateFavorites,validateFavoriteDock,favoriteKey,restoreProfile,directions,directionBounds,labels,stars,ordinal,parseBirthInput,shift,jstDate,jstMinute,needsSide,birthStar,evaluateDay,evaluateLongOuting,evaluateHour,hourSegments,hourRecommendations,coordinates} from './engine.js';
                                                                                                             
 
 const $=(id       )            =>{const el=document.getElementById(id);if(!el)throw Error('画面要素がありません');return el;};
@@ -81,7 +81,8 @@ function enterMotion(el            ,direction=0,stationary=false,vertical=4,dura
  activeMotion.set(el,animation);
  animation.onfinish=()=>{if(activeMotion.get(el)===animation)activeMotion.delete(el);};
 }
-const min='2026-01-01',max='2027-12-31';
+const min=SUPPORTED_DATE_MIN,max=SUPPORTED_DATE_MAX;
+const supportYears=min.slice(0,4)+'〜'+max.slice(0,4);
 const inRange=(d       )=>d>=min&&d<=max;
 function result(d       )             {
  if(!profile.birth||!inRange(d))return null;
@@ -269,7 +270,7 @@ function renderDaily(){
  text('daily-markers',markers.join(' ・ '));
  btn('prev').disabled=date<=min;btn('next').disabled=date>=max;
  draw(r);
- text('reading',!r?(inRange(date)?'設定から生年月日を登録すると、日別の方位を確認できます。':'対応期間は2026〜2027年です。'):
+ text('reading',!r?(inRange(date)?'設定から生年月日を登録すると、日別の方位を確認できます。':'対応期間は'+supportYears+'年です。'):
  dailyCopy(r));
  text('reason',r?reasonCopy(r):'生年月日を設定してください。');
  let next            =null;
@@ -827,6 +828,7 @@ function directionMemo(r,date,hour,hasBirth){
 }
 let rankCache=null,rankTimer;
 function renderRanking(){
+ text('rank-support-end',formatSupportedDate(max));
  clearTimeout(rankTimer);
  if(screen!=='daily'||document.hidden)return;
  const now=jstMinute(),today=now.slice(0,10);
@@ -835,7 +837,7 @@ function renderRanking(){
  text('rank-period',days.length?dateRange(days[0],days.at(-1)):'対応期間外');
  if(!profile.birth||!days.length){
   rankCache=null;listEl.replaceChildren();
-  note.textContent=profile.birth?'対応期間は2026〜2027年です。':'生年月日を設定すると、おすすめの時間帯を表示します。';
+  note.textContent=profile.birth?'対応期間は'+supportYears+'年です。':'生年月日を設定すると、おすすめの時間帯を表示します。';
   return;
  }
  const key=[profile.birth,profile.side,today].join('/');
@@ -905,8 +907,8 @@ function renderExtraCards(r            ){
  }
  if(!found)text('week-card-range','この7日間に☆4以上の候補はありません。');
 }
-const outingMax='2027-12-31';
-const outingMin='2026-01-01';
+const outingMax=SUPPORTED_DATE_MAX;
+const outingMin=SUPPORTED_DATE_MIN;
 function reasonLabel(relation       )        {
  return ({生気:'生気（後押しが期待される相性）',比和:'比和（同じ性質の相性）',退気:'退気（穏やかな相性）',相剋:'相剋（慎重に見る相性）',五黄:'五黄殺（注意の判定）'}                         )[relation]??relation;
 }

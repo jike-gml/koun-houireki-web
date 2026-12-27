@@ -1,3 +1,9 @@
+export const SUPPORTED_DATE_MIN='2026-01-01';
+export const SUPPORTED_DATE_MAX='2027-12-31';
+export function formatSupportedDate(date){
+ const [year,month,day]=date.split('-').map(Number);
+ return year+'年'+month+'月'+day+'日';
+}
                                                             
                                             
 export const cardIds = ['action','omen','direction','longOuting','week','ranking']         ;
@@ -26,7 +32,7 @@ export function validateFavorites(value        )            {
  for(const item of value){
   if(!item||typeof item!=='object')throw Error('お気に入りの形式が無効です');
   const f=item            ;ordinal(f.date);
-  if(f.date<'2026-01-01'||f.date>'2027-12-31')throw Error('お気に入りの日付が範囲外です');
+  if(f.date<SUPPORTED_DATE_MIN||f.date>SUPPORTED_DATE_MAX)throw Error('お気に入りの日付が範囲外です');
   const validTime=(t        )            =>typeof t==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t);
   if((f.minute!==undefined||f.end!==undefined)&&
      (!validTime(f.minute)||!(validTime(f.end)||f.end==='24:00')||f.end <=f.minute))
@@ -158,7 +164,7 @@ export function dayStar(date       )        {return dayCycle(date).star;}
 // 子刻は23時開始。暦日の表示は0時に変わるが、時盤の干支は23時に翌日へ進む。
 export function hourStar(date       ,minute       )        {
   ordinal(date);
-  if(date<'2026-01-01'||date>'2027-12-31'||!/^([01]\d|2[0-3]):[0-5]\d$/.test(minute))throw Error('日時が対応範囲外です');
+  if(date<SUPPORTED_DATE_MIN||date>SUPPORTED_DATE_MAX||!/^([01]\d|2[0-3]):[0-5]\d$/.test(minute))throw Error('日時が対応範囲外です');
   const hour=Number(minute.slice(0,2)), effective=hour===23?shift(date,1):date;
   const direction=dayCycle(effective).direction;
   const branch=((ordinal(effective)-anchor)%3+3)%3;
@@ -168,7 +174,7 @@ export function hourStar(date       ,minute       )        {
 }
 export function centersAt(date       ,minute='12:00')          {
   ordinal(date);
-  if(date<'2026-01-01'||date>'2027-12-31') throw Error('対象日は2026〜2027年です');
+  if(date<SUPPORTED_DATE_MIN||date>SUPPORTED_DATE_MAX) throw Error('対象日は2026〜2027年です');
   if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(minute))throw Error('時刻が無効です');
   const instant=date+'T'+minute, y=Number(date.slice(0,4));
   let solarYear=y, monthIndex=0, found=false;
