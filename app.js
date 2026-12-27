@@ -895,7 +895,17 @@ function renderLongOuting(){
   evidence.append(section);
  }
 }
+function syncCardSteps(){
+ const visible=editLayout?editLayout.order.filter(id=>!editLayout.hidden.includes(id)):[];
+ for(const id of cardIds){
+  const i=visible.indexOf(id),up=btn('step-up-'+id),down=btn('step-down-'+id);
+  up.hidden=down.hidden=i<0;
+  up.disabled=i<=0;
+  down.disabled=i<0||i===visible.length-1;
+ }
+}
 function refreshEditor(){
+ syncCardSteps();
  const editing=!!editLayout;
  document.body.classList.toggle('card-editing',editing);
  $('card-edit-guide').hidden=!editing;
@@ -936,7 +946,7 @@ function moveCard(id       ,target       ){
  const from=visible.indexOf(id);if(from<0||target<0||target>=visible.length||from===target)return;
  const rest=layout.order.filter(x=>x!==id),others=visible.filter(x=>x!==id);
  const at=target<others.length?rest.indexOf(others[target]):rest.indexOf(others[others.length-1])+1;
- rest.splice(at,0,id);layout.order=rest;applyCardOrder();
+ rest.splice(at,0,id);layout.order=rest;applyCardOrder();syncCardSteps();
  text('card-edit-status',cardNames[id]+'を'+(target+1)+'番目に移動しました');
 }
 for(const id of cardIds)btn('remove-'+id).onclick=()=>{
@@ -944,9 +954,25 @@ for(const id of cardIds)btn('remove-'+id).onclick=()=>{
  editLayout.hidden.push(id);applyCardOrder();refreshEditor();
  text('card-edit-status',cardNames[id]+'を非表示にしました。復元欄から戻せます。');
 };
+$('card-edit-guide').querySelector('p').textContent='↑ ↓ で上下に移動、⠿ でドラッグ、✕ で非表示にできます。';
 let dragActive=false;
 for(const id of cardIds){
  const handle=btn('reorder-'+id),card=$('card-'+id);
+ for(const [key,arrow,delta] of [['up','↑',-1],['down','↓',1]]){
+  const step=document.createElement('button');
+  step.type='button';step.id='step-'+key+'-'+id;step.className='card-step';step.hidden=true;
+  step.textContent=arrow;step.setAttribute('aria-label',cardNames[id]+(delta<0?'を上へ移動':'を下へ移動'));
+  step.onclick=()=>{
+   if(!editLayout||dragActive||step.disabled)return;
+   const visible=editLayout.order.filter(x=>!editLayout.hidden.includes(x));
+   moveCard(id,visible.indexOf(id)+delta);
+   (step.disabled?handle:step).focus({preventScroll:true});
+   handle.scrollIntoView({block:'nearest',inline:'nearest'});
+   const overlap=$('card-edit-guide').getBoundingClientRect().bottom+8-handle.getBoundingClientRect().top;
+   if(overlap>0)window.scrollBy(0,-overlap);
+  };
+  handle.before(step);
+ }
  let timer                                   =null,startY=0,pointer=-1,active=false,target=-1,suppress=false;
  let marked                 =null;
  const clearMark=()=>{if(marked){marked.classList.remove('drop-before','drop-after');marked=null;}};
@@ -1001,14 +1027,14 @@ for(const id of cardIds){
 }
 // 編集中はカード本来のリンクや行動切替を実行しない。
 $('daily-cards').addEventListener('click',e=>{
- if(editLayout&&!(e.target           ).closest('.card-reorder,.card-remove')){e.preventDefault();e.stopPropagation();}
+ if(editLayout&&!(e.target           ).closest('.card-reorder,.card-remove,.card-step')){e.preventDefault();e.stopPropagation();}
 },true);
 document.addEventListener?.('keydown',e=>{
  if(!editLayout)return;
  if(e.key==='Escape'){e.preventDefault();endEdit();$('edit-cards').focus({preventScroll:true});return;}
  if(e.key!=='Tab')return;
  const controls=[...Array.from($('card-edit-guide').querySelectorAll             ('button')),
-  ...displayLayout().order.filter(id=>!displayLayout().hidden.includes(id)).flatMap(id=>[$('remove-'+id),$('reorder-'+id)])];
+  ...displayLayout().order.filter(id=>!displayLayout().hidden.includes(id)).flatMap(id=>[$('remove-'+id),$('step-up-'+id),$('step-down-'+id),$('reorder-'+id)])].filter(b=>!b.hidden&&!b.disabled);
  if(!controls.length)return;
  const i=controls.indexOf(document.activeElement               );
  e.preventDefault();controls[(i+(e.shiftKey?-1:1)+controls.length)%controls.length].focus();
