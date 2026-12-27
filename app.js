@@ -827,7 +827,11 @@ function directionMemo(r,date,hour,hasBirth){
 }
 function renderExtraCards(r            ){
  text('direction-title','方位メモ');
- text('direction-memo',directionMemo(r,date,selectedHour,!!profile.birth));
+ const memo=directionMemo(r,date,selectedHour,!!profile.birth);
+ const ending=document.createElement('span');
+ ending.className='direction-memo-ending';
+ ending.textContent=memo.match(/(?:[東西南北]{1,2}です。|.{4})$/u)[0];
+ $('direction-memo').replaceChildren(memo.slice(0,-ending.textContent.length),ending);
  const last=shift(date,6)>max?max:shift(date,6);
  text('week-card-range',dateRange(date,last)+' の☆4以上');
  const rows=$('week-card-list');rows.replaceChildren();
