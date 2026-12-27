@@ -807,15 +807,27 @@ for(const id of cardIds)input('show-'+id).onchange=()=>{
  if(storeLayout(layout))text('cards-status','保存しました');
  else input('show-'+id).checked=!show;
 };
+function directionMemo(r,date,hour,hasBirth){
+ if(!r)return hasBirth?'この日時の方位を判定できません。別の日時を選んでください。':'生年月日を設定すると、吉方位の候補と注意方位を確認できます。';
+ const when=fmt(date)+(hour?' '+hour.minute+'〜'+hour.end:'');
+ const best=bestDirection(r);
+ const notes=[when+'の吉方位の候補は'+(best?list(r.good)+'です。':'ありません。')];
+ if(best){
+  const relation=r.details[best].relations.at(-1);
+  const example={
+   生気:'幸運レーダーで、自宅から'+best+'にある店を探してみましょう。買い物の前に予算を決めておくのがおすすめです。',
+   比和:'いつもの買い物なら、自宅から'+best+'にある行き慣れた店を候補に。出発前に買い物リストを確認しましょう。',
+   退気:'自宅から'+best+'へ出かけるなら、銀行や郵便局など、必要な用事を一度に済ませてみましょう。'
+  };
+  notes.push(best+'は'+r.primary+'盤で'+reasonLabel(relation)+'です。'+example[relation]);
+ }else notes.push(hour?'出発時刻を変えられるなら、5日間の時間帯表で前後の時間を比べてみましょう。':'日程を変えられるなら、週間カレンダーで行きたい方角が吉方になる日を探してみましょう。');
+ if(Object.keys(r.conditional).length)notes.push(list(r.conditional)+'は時盤で相性がよくても、年・月・日のいずれかの盤で注意が必要なため、条件付きです。');
+ if(Object.keys(r.caution).length)notes.push('注意方位は'+list(r.caution)+'です。');
+ return notes.join('');
+}
 function renderExtraCards(r            ){
  text('direction-title','方位メモ');
- const good=r?list(r.good):'なし',conditional=r?list(r.conditional):'なし',caution=r?list(r.caution):'なし';
- const notes         =[];
- if(good!=='なし')notes.push('吉方位の候補は'+good+'です。自宅を起点に方位を確認しましょう。');
- if(conditional!=='なし')notes.push(conditional+'は条件付きです。年盤・月盤も確認してください。');
- if(caution!=='なし')notes.push('注意方位は'+caution+'です。予定や移動経路に無理がないか確認しましょう。');
- if(r&&!notes.length)notes.push('吉方位の候補はありません。予定の整理を優先する目安です。');
- text('direction-memo',fmt(date)+'の方位です。 '+(r?notes.join(' '):'生年月日を設定すると方位の目安を表示します。'));
+ text('direction-memo',directionMemo(r,date,selectedHour,!!profile.birth));
  const last=shift(date,6)>max?max:shift(date,6);
  text('week-card-range',dateRange(date,last)+' の☆4以上');
  const rows=$('week-card-list');rows.replaceChildren();
