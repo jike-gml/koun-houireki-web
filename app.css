@@ -827,3 +827,8 @@ body.card-editing #home-return,body:has(dialog[open]) #home-return{display:none}
 .rank-help,#rank-note{font-size:12px;line-height:1.6;color:var(--soft);margin-top:8px}
 .rank-help summary{cursor:pointer}
 #rank-note:empty{display:none}
+
+/* 日付のカードを独立した重なりに収め、固定ナビゲーションを常に上に表示する。 */
+.daily-deck-stage { isolation:isolate; z-index:0; }
+.foot { z-index:10; background:#182433; backdrop-filter:none; -webkit-backdrop-filter:none; }
+:root[data-theme=light] .foot { background:#fff; }
