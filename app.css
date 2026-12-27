@@ -672,14 +672,16 @@ html {scrollbar-gutter:stable;}
 
 /* Compact saved dates */
 #fav-edit{margin-left:auto;font:600 13px var(--koun-gothic);color:var(--gold)}
-.favorite-dialog .compact-fav{position:relative;padding:5px;border-radius:0;container-type:inline-size}
+.favorite-dialog .compact-fav{position:relative;padding:5px;border-radius:0;container-type:inline-size;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
+.compact-fav::after{content:"";position:absolute;top:-1px;right:-1px;width:12px;height:12px;background:linear-gradient(45deg,transparent 45%,var(--line) 46%);pointer-events:none}
+.compact-fav.marked::after{background:linear-gradient(45deg,transparent 39%,#bf922f 40%)}
 .compact-fav .favorite-card-open{grid-template-columns:34% minmax(0,1fr);align-items:center;gap:5px;padding:0;background:none;min-width:0}
 .favorite-card-open .fav-plate,.favorite-card-open .fav-info{display:flex;flex-direction:column;white-space:nowrap;align-items:center;justify-content:space-evenly;min-width:0}
-.favorite-card-open .fav-plate>span{font:600 clamp(9px,3.65cqw,10px)/12px var(--koun-gothic);color:var(--txt)}
-.fav-plate .mini-compass{display:block;box-sizing:content-box;height:69px;width:63.25px;padding:4px 0}
-.fav-plate svg+span{color:var(--l3)!important}
-.fav-plate svg+span+span{color:var(--l5)!important}
-.favorite-card-open .fav-info{height:119px;align-items:stretch;font:600 13px/1.25 var(--koun-gothic)}
+.favorite-card-open .fav-plate>span{font:600 clamp(9.9px,4.015cqw,11px)/13.2px var(--koun-gothic);color:var(--txt)}
+.fav-plate .mini-compass{display:block;box-sizing:content-box;height:75.9px;width:69.575px;padding:4px 0}
+.compact-fav .fav-info .cal-day-ways{white-space:normal;line-height:1.3;overflow-wrap:anywhere}
+.compact-fav .cal-day-ways:empty{display:none}
+.favorite-card-open .fav-info{min-height:119px;align-items:stretch;font:600 13px/1.25 var(--koun-gothic)}
 .fav-info :is(strong,.fav-time){font-weight:700;font-size:clamp(12px,5.25cqw,16px);color:var(--txt);letter-spacing:0}
 .fav-info .fortune-score{font-size:13px;line-height:18px;text-align:left;align-self:flex-start}
 .fav-clock{display:block;width:100%;box-sizing:border-box;text-align:right;background:transparent;color:var(--txt);font:800 clamp(17px,calc(5cqw + 5px),20px)/26px var(--koun-gothic);letter-spacing:0}
