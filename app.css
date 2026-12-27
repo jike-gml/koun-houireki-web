@@ -839,3 +839,5 @@ body.card-editing #home-return,body:has(dialog[open]) #home-return{display:none}
  clip-path:inset(-16px -100vw var(--deck-bottom-clip,0px) -100vw);
 }
 .foot { isolation:isolate; transform:translateZ(0); }
+
+.app-version { margin:16px 0 0; text-align:center; font-size:11px; line-height:1.5; color:var(--soft); }
