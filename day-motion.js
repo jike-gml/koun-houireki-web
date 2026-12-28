@@ -93,7 +93,7 @@ export function createDayTransition(stage            ,deck            ,date     
   const dateParent=date.parentElement;
   update();
   stage.append(back);dateParent.append(oldDate);
-  const doc=stage.ownerDocument,view=doc?.defaultView,footer=doc?.querySelector?.('.foot');
+  const doc=stage.ownerDocument,view=doc?.defaultView,footer=doc?.querySelector?.('.bottom-nav-clip')??doc?.querySelector?.('.foot');
   const updateClip=()=>{
    if(!footer)return;
    const bottom=deckBottomClip(stage.getBoundingClientRect(),footer.getBoundingClientRect().top);

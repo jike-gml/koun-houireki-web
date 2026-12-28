@@ -908,7 +908,7 @@ html { overflow-x:clip; }
 /* 日めくり中は収納し、停止後はゆっくり戻す。 */
 .foot {
  transform:translateY(0);
- transition:transform 2s cubic-bezier(.22,1,.36,1);
+ transition:transform 1.5s cubic-bezier(.22,1,.36,1);
 }
 .foot.day-nav-away {
  transform:translateY(calc(100% + 16px));
@@ -920,4 +920,39 @@ html { overflow-x:clip; }
 }
 @property --deck-shade {
  syntax:"<number>";inherits:true;initial-value:0;
+}
+
+/* 移動するナビとカードを描画領域内に収める。 */
+.bottom-nav-clip {
+ position:fixed;inset-inline:0;bottom:0;z-index:10;
+ overflow:clip;pointer-events:none;isolation:isolate;
+}
+.bottom-nav-clip .foot {
+ position:relative;inset:auto;pointer-events:auto;
+}
+.bottom-nav-clip .foot.day-nav-away {pointer-events:none;}
+.daily-deck-stage[data-transitioning=true] {
+ overflow:clip;overflow-clip-margin:0;clip-path:none;
+}
+.daily-frame:has(.daily-pair:not([hidden])) {
+ display:flex;flex-direction:column;
+}
+.swipe-guide {
+ --daily-date-size:clamp(23px,7vw,28px);
+ margin:auto 0 0;padding:4px 0 0;text-align:center;
+ font-family:var(--koun-gothic);font-size:calc(var(--daily-date-size) - 5pt);
+ line-height:1.16;letter-spacing:-.03em;color:#808080;
+ pointer-events:none;user-select:none;opacity:0;
+ animation:swipe-guide-cycle 15s linear infinite;
+}
+@keyframes swipe-guide-cycle {
+ 0%,33.333% {opacity:0;}
+ 37%,94% {opacity:1;}
+ 100% {opacity:0;}
+}
+.daily-deck-stage[data-transitioning=true] .swipe-guide {
+ animation:none;opacity:0;
+}
+@media(prefers-reduced-motion:reduce) {
+ .swipe-guide {animation:none;opacity:1;}
 }

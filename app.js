@@ -250,6 +250,7 @@ function today(){
  selectedHour=null;date=d;setScreen('daily');
 }
 function renderDaily(){
+ $('swipe-guide').hidden=radar;
  let r=result(date);
  if(selectedHour&&profile.birth){try{r=evaluateHour(profile.birth,profile.side,date,selectedHour.minute);}catch{r=null;}}
  $('main-hour-panel').hidden=!selectedHour;
