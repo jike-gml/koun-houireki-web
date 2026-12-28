@@ -41,6 +41,26 @@ export function deckBottomClip(stage                           ,footerTop       
  return Math.max(0,Math.min(stage.bottom-stage.top,stage.bottom-footerTop));
 }
 
+// 日めくり中は下部ナビを収納し、操作が終わったら戻す。
+export function createNavigationMotion(nav            ){
+ let timer                                        ;
+ function start(){
+  if(timer!==undefined)clearTimeout(timer);
+  timer=undefined;
+  nav.classList.add('day-nav-away');
+ }
+ function stop(delay=0){
+  if(timer!==undefined)clearTimeout(timer);
+  timer=setTimeout(()=>{nav.classList.remove('day-nav-away');timer=undefined;},delay);
+ }
+ function reset(){
+  if(timer!==undefined)clearTimeout(timer);
+  timer=undefined;nav.classList.remove('day-nav-away');
+ }
+ function pulse(){start();stop(800);}
+ return {start,stop,reset,pulse};
+}
+
 // 表示済みのカードを背面に残し、新しい日を手前に重ねる。
 export function createDayTransition(stage            ,deck            ,date            ) {
  let stop                =null;

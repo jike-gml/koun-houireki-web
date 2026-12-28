@@ -1,6 +1,6 @@
 import {seasonalInfo,twelveAction,seasonalAdvice,purposes,calendarMarkers,markerMeaning,recommendedActionIndex} from './seasonal.js';
 import {initializeRadar} from './radar.js';
-import {createDayTransition,createContentFade,createChangedContentFade} from './day-motion.js';
+import {createDayTransition,createContentFade,createChangedContentFade,createNavigationMotion} from './day-motion.js';
 import {initializeMap} from './map.js';
 import {buildHomeReading,SUPPORTED_DATE_MIN,SUPPORTED_DATE_MAX,formatSupportedDate,cardIds,validateCardLayout,validateFavorites,validateFavoriteDock,favoriteKey,restoreProfile,directions,directionBounds,labels,stars,ordinal,parseBirthInput,shift,jstDate,jstMinute,needsSide,birthStar,evaluateDay,evaluateLongOuting,evaluateHour,hourSegments,hourRecommendations,coordinates} from './engine.js';
                                                                                                             
@@ -200,7 +200,7 @@ function draw(r            ){
 }
 function setScreen(s                   ){
  const previous=screen;
- if(s!=='daily'){dayTransition.cancel();radarFade.cancel();cardFade.cancel();}
+ if(s!=='daily'){dayTransition.cancel();radarFade.cancel();cardFade.cancel();navMotion.reset();}
  screen=s;selected=null;if(s==='calendar'){period=date.slice(0,7);weekStart=date;hoursStart=date;hourChoice=null;}
  render();
  if(previous!==s){
@@ -217,6 +217,7 @@ function openDay(d       ){
  setScreen('daily');
 }
 const dayTransition=createDayTransition($('daily-deck-stage'),$('daily-deck'),$('date'));
+const navMotion=createNavigationMotion($('bottom-nav'));
 const cardFade=createChangedContentFade($('daily-cards'));
 function openHomeDay(d){
  const before=cardFade.capture();
@@ -235,6 +236,7 @@ const radarFade=createContentFade(()=>[
 function navigateDaily(d       ){
  dayTransition.cancel();radarFade.cancel();
  if(!inRange(d)||d===date)return;
+ if(screen==='daily'&&!editLayout)navMotion.pulse();
  const direction=d>date?1:-1;
  if(screen==='daily'&&!editLayout&&radar)radarFade.run(()=>openHomeDay(d));
  else if(screen==='daily'&&!editLayout)dayTransition.run(direction,()=>openHomeDay(d));
@@ -692,6 +694,7 @@ function bindDailySwipe(el            ,ignore                                   
    touch.axis=Math.abs(dx)>Math.abs(dy)*1.2?'horizontal':'vertical';
   }
   if(touch.axis!=='horizontal')return;
+  if(screen==='daily'&&!editLayout)navMotion.start();
   if(e.cancelable)e.preventDefault();
   const direction=dx<0?1:dx>0?-1:0;
   if(drag&&direction!==dragDirection)clearDrag();
@@ -721,13 +724,14 @@ function bindDailySwipe(el            ,ignore                                   
   const commit=distance>=Math.min(100,(el.ownerDocument.documentElement.clientWidth||400)*.25)||
    (distance>=24&&distance/elapsed>=.45);
   if(horizontal){
+   navMotion.stop(380);
    ignoreUntil=Date.now()+400;
    if(drag){drag.move(distance);drag.finish(commit&&direction===dragDirection);drag=null;dragDirection=0;}
    else if(commit)changeDay(direction);
   }else clearDrag();
   touch=null;
  },{passive:true});
- tracking.addEventListener('touchcancel',()=>{touch=null;clearDrag();});
+ tracking.addEventListener('touchcancel',()=>{if(touch?.axis==='horizontal')navMotion.stop();touch=null;clearDrag();});
  el.addEventListener('click',e=>{if(Date.now()<ignoreUntil){e.preventDefault();e.stopPropagation();}},true);
 }
 const ignoreDailyControls=(target                 )=>!!editLayout||

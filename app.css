@@ -902,3 +902,22 @@ html { overflow-x:clip; }
  content:"";position:absolute;inset:0;z-index:4;pointer-events:none;
  border-radius:inherit;background:#000;opacity:var(--deck-shade,0);
 }
+
+/* 日付による文章量の差で下のカードが跳ねないよう、盤の枠に最低高さを設ける。 */
+.daily-frame:has(.daily-pair:not([hidden])) { min-height:clamp(420px,62svh,520px); }
+/* 日めくり中は収納し、停止後はゆっくり戻す。 */
+.foot {
+ transform:translateY(0);
+ transition:transform 2s cubic-bezier(.22,1,.36,1);
+}
+.foot.day-nav-away {
+ transform:translateY(calc(100% + 16px));
+ transition:transform .16s ease-in;
+ pointer-events:none;
+}
+@media(prefers-reduced-motion:reduce) {
+ .foot,.foot.day-nav-away {transition:none;}
+}
+@property --deck-shade {
+ syntax:"<number>";inherits:true;initial-value:0;
+}
