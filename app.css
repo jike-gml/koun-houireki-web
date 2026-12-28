@@ -1007,3 +1007,20 @@ html:has(.daily-deck-stage[data-transitioning=true])::-webkit-scrollbar-corner {
 .daily-pair:not(.radar-layout) > .compass-panel .key {
  inline-size:100%;justify-content:center;text-align:center;overflow-wrap:anywhere;
 }
+
+/* 展開した判定理由の本文を4pt縮小する。 */
+.reading-panel :is(#reason,[data-motion-id=reason]) {font-size:calc(13px - 4pt);}
+/* お気に入り操作を読み解き側の列の中央にそろえる。 */
+.daily-frame:has(.daily-pair:not([hidden]):not(.expanded):not(.radar-layout)) .daily-favorite-action {
+ inline-size:calc((100% - clamp(10px,3.3vw,16px)) / 2.08);
+ margin-inline-start:auto;justify-content:center;
+}
+@media(max-width:305px) {
+ .daily-frame:has(.daily-pair:not([hidden]):not(.expanded):not(.radar-layout)) .daily-favorite-action {
+  inline-size:100%;
+ }
+}
+.daily-cards .card-title-row {
+ margin:0 0 8px;padding:0 0 5px;
+ border-bottom:1px solid var(--line);
+}
