@@ -15,6 +15,27 @@ export function createContentFade(targets              ) {
  return {run,cancel};
 }
 
+// 下部カードの枠や操作部を残し、変わった本文だけをフェードする。
+export function createChangedContentFade(root            ) {
+ const active            =[];
+ const selectors='#count,#stamp,#omen-clock,#action-recommend-label,#action-recommend,#twelve-label,#action,#season-label,#season-advice,#direction-memo,#week-card-range,#week-card-list';
+ function cancel(){for(const animation of active)animation.cancel();active.length=0;}
+ function capture(){
+  cancel();
+  return new Map(Array.from(root.querySelectorAll             (selectors),el=>[el,el.textContent]));
+ }
+ function play(before                             ){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  for(const [el,old] of before){
+   if(el.textContent===old||typeof el.animate!=='function'||el.closest('[hidden]'))continue;
+   const animation=el.animate([{opacity:.65},{opacity:1}],{duration:300,easing:'ease-out'});
+   active.push(animation);
+   animation.onfinish=()=>{const i=active.indexOf(animation);if(i>=0)active.splice(i,1);};
+  }
+ }
+ return {capture,play,cancel};
+}
+
 // 下部ナビゲーションより下にカードを描画しないための切り取り量。
 export function deckBottomClip(stage                           ,footerTop       ){
  return Math.max(0,Math.min(stage.bottom-stage.top,stage.bottom-footerTop));

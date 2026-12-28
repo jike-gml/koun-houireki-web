@@ -1,6 +1,6 @@
 import {seasonalInfo,twelveAction,seasonalAdvice,purposes,calendarMarkers,markerMeaning,recommendedActionIndex} from './seasonal.js';
 import {initializeRadar} from './radar.js';
-import {createDayTransition,createContentFade} from './day-motion.js';
+import {createDayTransition,createContentFade,createChangedContentFade} from './day-motion.js';
 import {initializeMap} from './map.js';
 import {buildHomeReading,SUPPORTED_DATE_MIN,SUPPORTED_DATE_MAX,formatSupportedDate,cardIds,validateCardLayout,validateFavorites,validateFavoriteDock,favoriteKey,restoreProfile,directions,directionBounds,labels,stars,ordinal,parseBirthInput,shift,jstDate,jstMinute,needsSide,birthStar,evaluateDay,evaluateLongOuting,evaluateHour,hourSegments,hourRecommendations,coordinates} from './engine.js';
                                                                                                             
@@ -200,7 +200,7 @@ function draw(r            ){
 }
 function setScreen(s                   ){
  const previous=screen;
- if(s!=='daily'){dayTransition.cancel();radarFade.cancel();}
+ if(s!=='daily'){dayTransition.cancel();radarFade.cancel();cardFade.cancel();}
  screen=s;selected=null;if(s==='calendar'){period=date.slice(0,7);weekStart=date;hoursStart=date;hourChoice=null;}
  render();
  if(previous!==s){
@@ -217,6 +217,12 @@ function openDay(d       ){
  setScreen('daily');
 }
 const dayTransition=createDayTransition($('daily-deck-stage'),$('daily-deck'),$('date'));
+const cardFade=createChangedContentFade($('daily-cards'));
+function openHomeDay(d){
+ const before=cardFade.capture();
+ openDay(d);
+ cardFade.play(before);
+}
 // 地図、カードの枠、操作ボタンにはアニメーションを適用しない。
 const radarFade=createContentFade(()=>[
  'date','today-label','daily-markers','radar-best','radar-warn','radar-conditional-label',
@@ -230,8 +236,8 @@ function navigateDaily(d       ){
  dayTransition.cancel();radarFade.cancel();
  if(!inRange(d)||d===date)return;
  const direction=d>date?1:-1;
- if(screen==='daily'&&!editLayout&&radar)radarFade.run(()=>openDay(d));
- else if(screen==='daily'&&!editLayout)dayTransition.run(direction,()=>openDay(d));
+ if(screen==='daily'&&!editLayout&&radar)radarFade.run(()=>openHomeDay(d));
+ else if(screen==='daily'&&!editLayout)dayTransition.run(direction,()=>openHomeDay(d));
  else openDay(d);
 }
 function changeDay(n       ){dayTransition.cancel();navigateDaily(shift(date,n));}
@@ -283,7 +289,9 @@ function renderDaily(){
  $('count').hidden=!next;
  if(next){text('count','あと'+(ordinal(next.date)-ordinal(date))+'日');text('stamp',fmt(next.date));text('omen-clock','吉方位：'+list(next.good));}
  else{text('stamp',r?'対応期間内に☆4以上の候補はありません。':'生年月日設定後に表示します。');text('omen-clock','');}
- $('daily-pair').hidden=radar;$('radar').hidden=!radar;mapController?.refresh();radarController?.refresh();renderActionCopy(r);renderExtraCards(r);
+ $('daily-pair').hidden=radar;$('radar').hidden=!radar;
+ if(radar){mapController?.refresh();radarController?.refresh();}
+ renderActionCopy(r);renderExtraCards(r);
  for(const [id,on] of [['mode-compass',!radar],['mode-radar',radar]]         )btn(id).setAttribute('aria-pressed',String(on));
 }
 let actionIndex=0,actionResult            =null;
@@ -691,7 +699,8 @@ function bindDailySwipe(el            ,ignore                                   
    const next=shift(date,direction);
    if(inRange(next)){
     const saved={date,selectedHour,actionDate,actionIndex,longOutingStart,longOutingSelected};
-    drag=dayTransition.beginDrag(direction,()=>openDay(next),()=>{
+    drag=dayTransition.beginDrag(direction,()=>openHomeDay(next),()=>{
+     cardFade.cancel();
      date=saved.date;selectedHour=saved.selectedHour;
      actionDate=saved.actionDate;actionIndex=saved.actionIndex;
      longOutingStart=saved.longOutingStart;longOutingSelected=saved.longOutingSelected;
@@ -725,6 +734,7 @@ const ignoreDailyControls=(target                 )=>!!editLayout||
  (target instanceof Element&&!!target.closest('#card-longOuting,.card-reorder,.card-remove,.map-panel,.radar-stage,button,input,summary'));
 bindDailySwipe($('daily-datebar'),ignoreDailyControls);
 bindDailySwipe($('daily-deck-stage'),ignoreDailyControls);
+bindDailySwipe($('daily-cards'),ignoreDailyControls);
 function panel(name       ){
  $('settings-menu').hidden=!!name;$('settings-back').hidden=!name;
  for(const x of ['theme','birth','home','backup','cards'])$('settings-panel-'+x).hidden=x!==name;
@@ -922,13 +932,17 @@ const outingMin=SUPPORTED_DATE_MIN;
 function reasonLabel(relation       )        {
  return ({生気:'生気（後押しが期待される相性）',比和:'比和（同じ性質の相性）',退気:'退気（穏やかな相性）',相剋:'相剋（慎重に見る相性）',五黄:'五黄殺（注意の判定）'}                         )[relation]??relation;
 }
+let longOutingRenderKey='';
 function renderLongOuting(){
- const grid=$('long-outing-grid');grid.replaceChildren();
  if(longOutingStart<outingMin)longOutingStart=outingMin;
  if(longOutingStart>outingMax)longOutingStart=shift(outingMax,-4);
  const end=shift(longOutingStart,4)>outingMax?outingMax:shift(longOutingStart,4);
- text('long-outing-range',dateRange(longOutingStart,end));
  if(longOutingSelected<longOutingStart||longOutingSelected>end)longOutingSelected=longOutingStart;
+ const key=[longOutingStart,longOutingSelected,profile.birth,profile.side].join('/');
+ if(key===longOutingRenderKey)return;
+ longOutingRenderKey=key;
+ const grid=$('long-outing-grid');grid.replaceChildren();
+ text('long-outing-range',dateRange(longOutingStart,end));
  const results=new Map                    ();
  for(let i=0;i<5;i++){
   const d=shift(longOutingStart,i);if(d>outingMax)break;
@@ -1010,7 +1024,7 @@ function refreshEditor(){
 }
 function beginEdit(){
  if(editLayout)return;
- dayTransition.cancel();
+ dayTransition.cancel();cardFade.cancel();
  editLayout=currentLayout();refreshEditor();
  text('card-edit-status','');
 }

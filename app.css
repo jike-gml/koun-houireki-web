@@ -898,7 +898,7 @@ html { overflow-x:clip; }
 @property --deck-shade {
  syntax:"<number>";inherits:true;initial-value:0;
 }
-.daily-deck-stage[data-transitioning=true] :is(.daily-frame,.daily-cards > .block)::after {
+.daily-deck-stage[data-transitioning=true] .daily-frame::after {
  content:"";position:absolute;inset:0;z-index:4;pointer-events:none;
  border-radius:inherit;background:#000;opacity:var(--deck-shade,0);
 }
