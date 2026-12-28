@@ -846,7 +846,7 @@ body.card-editing .daily-deck-stage { isolation:auto; z-index:auto; }
  overflow:visible;
  clip-path:inset(-16px -100vw var(--deck-bottom-clip,0px) -100vw);
 }
-.foot { isolation:isolate; transform:translateZ(0); }
+.foot { isolation:isolate; transform:none; }
 
 .app-version { margin:16px 0 0; text-align:center; font-size:11px; line-height:1.5; color:var(--soft); }
 
@@ -891,3 +891,11 @@ body.card-editing .daily-deck-stage { isolation:auto; z-index:auto; }
 .reading-panel .reading-caution { color:var(--warn); }
 .reading-panel .reading-action { color:inherit; }
 .reading-panel :is(.reading-good,.reading-relation,.reading-caution,.reading-action) { font-weight:700; }
+
+/* 横スライドの描画がページ幅を広げないようにする。 */
+html { overflow-x:clip; }
+.daily-frame { position:relative; }
+.daily-card-shade {
+ position:absolute;inset:0;z-index:4;pointer-events:none;
+ border-radius:inherit;clip-path:inherit;background:#000;opacity:0;
+}
