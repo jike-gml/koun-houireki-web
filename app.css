@@ -229,11 +229,17 @@
 .card-edit-guide {
  position:fixed;top:8px;left:50%;transform:translateX(-50%);
  z-index:30;width:min(calc(100% - 20px),448px);max-height:45dvh;overflow:auto;
- padding:12px 14px;border:1px solid var(--gold);border-radius:14px;
+ padding:6px 10px;border:1px solid var(--gold);border-radius:12px;
+ clip-path:none;mask:none;
  background:var(--panel);color:var(--txt);box-shadow:0 6px 24px #0005;
 }
+.card-edit-header {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 8px;}
+.card-edit-header .card-edit-actions {margin:0;}
 .card-edit-guide h2 {font-size:18px;margin:0;}
 .card-edit-guide p {font-size:13px;margin:4px 0;}
+#daily .card-edit-guide .card-edit-help {font-size:12px;line-height:1.4;letter-spacing:normal;margin:4px 0 0;color:var(--soft);}
+.card-edit-guide #card-restore-area {margin-top:4px;font-size:12px;}
+.card-edit-guide .card-restore-list {margin-top:2px;}
 .card-edit-actions,.card-restore-list {display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
 .card-edit-actions {justify-content:flex-end;}
 .card-restore-list button,.card-edit-actions button {min-height:40px;padding:4px 10px;}
