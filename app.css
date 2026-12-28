@@ -956,3 +956,27 @@ html { overflow-x:clip; }
 @media(prefers-reduced-motion:reduce) {
  .swipe-guide {animation:none;opacity:1;}
 }
+
+/* 日めくり中だけページのスクロールバーを隠し、縦スクロールは維持する。 */
+html:has(.daily-deck-stage[data-transitioning=true]) {
+ overflow-x:hidden;
+ scrollbar-color:transparent transparent;
+}
+html:has(.daily-deck-stage[data-transitioning=true])::-webkit-scrollbar,
+html:has(.daily-deck-stage[data-transitioning=true]) body::-webkit-scrollbar {
+ background:transparent;
+}
+html:has(.daily-deck-stage[data-transitioning=true])::-webkit-scrollbar-thumb,
+html:has(.daily-deck-stage[data-transitioning=true])::-webkit-scrollbar-track,
+html:has(.daily-deck-stage[data-transitioning=true])::-webkit-scrollbar-corner {
+ background:transparent;
+ border-color:transparent;
+}
+@media(pointer:coarse) {
+ html:has(.daily-deck-stage[data-transitioning=true]) {
+  scrollbar-width:none;
+ }
+ html:has(.daily-deck-stage[data-transitioning=true])::-webkit-scrollbar {
+  display:none;
+ }
+}
