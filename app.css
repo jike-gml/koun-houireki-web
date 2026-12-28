@@ -523,10 +523,8 @@ body.card-editing .card-reorder {border:1px solid var(--gold);place-items:center
 .launch-mark,:root[data-theme=light] .launch-mark {background:#ffffff;color:#735622;}
 
 /* 日付は同じ位置で切り替え、カード群だけを左右から重ねる。 */
-/* Offset only the home deck against main's responsive horizontal padding. */
-@media (min-width:350.01px) {
- .daily-deck-stage {margin-inline:calc(12px - clamp(12px,4.5vw,22px));}
-}
+/* 八方盤と下部カードの左右位置をそろえる。 */
+.daily-deck-stage {margin-inline:0;}
 .daily-deck-stage,.daily-deck {position:relative;display:flow-root;}
 .daily-deck-stage[data-transitioning=true] {overflow:clip;overflow-clip-margin:100vw;}
 .daily-deck-stage[data-transitioning=true] > .daily-deck:not(.daily-deck-back) {
