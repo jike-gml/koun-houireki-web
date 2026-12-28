@@ -227,28 +227,36 @@
 .edit-card-entry {display:block;margin:8px 0 12px auto;font-size:13px;color:var(--soft);}
 .edit-card-entry[hidden],.card-remove[hidden],.card-edit-guide[hidden],:is(#card-restore-area,[data-motion-id=card-restore-area])[hidden] {display:none!important;}
 .card-edit-guide {
- --edit-guide-rgb:21,35,49;
+ --edit-guide-rgb:235,241,246;
+ --edit-guide-ink:#162331;
+ --edit-button-bg:#ebf1f6;
+ --edit-button-border:#8795a3;
  position:fixed;inset:auto 0 0;transform:none;
  z-index:30;width:auto;max-height:45dvh;overflow:auto;
  padding:8px max(12px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));
  border:0;border-radius:0;
  clip-path:none;mask:none;
- background:rgba(var(--edit-guide-rgb),.5);
- background:color-mix(in srgb,var(--panel) 50%,transparent);
- color:var(--txt);box-shadow:none;
+ background:rgba(var(--edit-guide-rgb),.9);
+ color:var(--edit-guide-ink);box-shadow:none;
 }
-:root[data-theme=light] .card-edit-guide {--edit-guide-rgb:255,255,255;}
+:root[data-theme=light] .card-edit-guide {
+ --edit-guide-rgb:36,49,63;--edit-guide-ink:#f5f1e7;
+ --edit-button-bg:#24313f;--edit-button-border:#8193a2;
+}
 .card-edit-header {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 8px;}
 .card-edit-header .card-edit-actions {margin:0;}
 .card-edit-guide h2 {font-size:18px;margin:0;}
 .card-edit-guide p {font-size:13px;margin:4px 0;}
-#daily .card-edit-guide .card-edit-help {font-size:12px;line-height:1.4;letter-spacing:normal;margin:4px 0 0;color:var(--soft);}
+#daily .card-edit-guide .card-edit-help {font-size:12px;line-height:1.4;letter-spacing:normal;margin:4px 0 0;color:var(--edit-guide-ink);}
 .card-edit-guide #card-restore-area {margin-top:4px;font-size:12px;}
 .card-edit-guide .card-restore-list {margin-top:2px;}
 .card-edit-actions,.card-restore-list {display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
 .card-edit-actions {justify-content:flex-end;}
 .card-restore-list button,.card-edit-actions button {min-height:40px;padding:4px 10px;}
-:is(#card-edit-done,[data-motion-id=card-edit-done]) {border-color:var(--gold);color:var(--gold);}
+.card-edit-guide button,.card-edit-guide :is(#card-edit-done,[data-motion-id=card-edit-done]) {
+ background:var(--edit-button-bg);color:var(--edit-guide-ink);
+ border:1px solid var(--edit-button-border);opacity:1;
+}
 :is(#card-edit-status,[data-motion-id=card-edit-status]):empty {display:none;}
 body.card-editing::after {content:"";position:fixed;inset:0;background:#07121c99;z-index:20;}
 body.card-editing .daily-cards {position:relative;z-index:21;}
@@ -992,3 +1000,12 @@ html:has(.daily-deck-stage[data-transitioning=true])::-webkit-scrollbar-corner {
  box-sizing:border-box;inline-size:100%;min-inline-size:0;max-inline-size:none;
 }
 .daily-cards > .block {margin-inline:0;}
+
+/* 方位図と補助表示を左列の中央にそろえる。 */
+.daily-pair:not(.radar-layout) > .compass-panel {
+ display:flex;flex-direction:column;align-items:center;min-inline-size:0;text-align:center;
+}
+.daily-pair:not(.radar-layout) > .compass-panel .compass {max-inline-size:100%;height:auto;}
+.daily-pair:not(.radar-layout) > .compass-panel .key {
+ inline-size:100%;justify-content:center;text-align:center;overflow-wrap:anywhere;
+}
