@@ -895,7 +895,10 @@ body.card-editing .daily-deck-stage { isolation:auto; z-index:auto; }
 /* 横スライドの描画がページ幅を広げないようにする。 */
 html { overflow-x:clip; }
 .daily-frame { position:relative; }
-.daily-card-shade {
- position:absolute;inset:0;z-index:4;pointer-events:none;
- border-radius:inherit;clip-path:inherit;background:#000;opacity:0;
+@property --deck-shade {
+ syntax:"<number>";inherits:true;initial-value:0;
+}
+.daily-deck-stage[data-transitioning=true] :is(.daily-frame,.daily-cards > .block)::after {
+ content:"";position:absolute;inset:0;z-index:4;pointer-events:none;
+ border-radius:inherit;background:#000;opacity:var(--deck-shade,0);
 }

@@ -66,14 +66,12 @@ export function createDayTransition(stage            ,deck            ,date     
   stage.dataset.transitioning='true';
   if(direction<0)stage.dataset.motionDirection='past';
   const animations            =[];
-  const shades              =[],shadeAnimations            =[];
+  const shadeSupported=typeof CSS!=='undefined'&&typeof CSS.registerProperty==='function';
   let done=false,keep=!interactive,frame=0,progress=0,settling=false;
   const cleanup=()=>{
    if(done)return;done=true;
    if(frame)cancelAnimationFrame(frame);
    for(const a of animations){a.onfinish=null;a.oncancel=null;a.cancel();}
-   for(const a of shadeAnimations)a.cancel();
-   for(const shade of shades)shade.remove();
    view?.removeEventListener('scroll',updateClip,true);
    view?.removeEventListener('resize',updateClip);
    view?.visualViewport?.removeEventListener('resize',updateClip);
@@ -88,26 +86,15 @@ export function createDayTransition(stage            ,deck            ,date     
    ?{duration:1000,easing:'linear',fill:'both'}
    :{duration:800,easing:'cubic-bezier(.25,.7,.25,1)',fill:'both'};
   try{
-   // 奥に移るカードの表面だけを暗くし、ナビゲーションは対象にしない。
-   const recessed=direction<0?deck:back;
-   for(const surface of recessed.querySelectorAll             ('.daily-frame, .daily-cards > .block')){
-    const shade=doc.createElement('span');
-    shade.className='daily-card-shade';shade.setAttribute('aria-hidden','true');
-    surface.append(shade);shades.push(shade);
-    if(typeof shade.animate==='function'){
-     const opacity=direction<0?[{opacity:.15},{opacity:0}]:[{opacity:0},{opacity:.15}];
-     const motion=shade.animate(opacity,timing);
-     if(interactive){motion.pause();motion.currentTime=0;}
-     shadeAnimations.push(motion);
-    }
-   }
+   // 陰影をカードの移動と同じアニメーションで更新する。
+   const shade=(value       )                      =>shadeSupported?{'--deck-shade':String(value)}:{};
    // 背面のカードは下へ8px沈み、手前に出るときに元の位置へ戻る。
    let incoming          ;
    if(direction<0){
-    animations.push(deck.animate([{transform:'translateY(8px) scale(.96)'},{transform:'scale(1)'}],timing));
+    animations.push(deck.animate([{transform:'translateY(8px) scale(.96)',...shade(.15)},{transform:'scale(1)',...shade(0)}],timing));
     incoming=back.animate([{transform:'translateX(0)'},{transform:'translateX('+offset+'px)'}],timing);
    }else{
-    animations.push(back.animate([{transform:'scale(1)'},{transform:'translateY(8px) scale(.96)'}],timing));
+    animations.push(back.animate([{transform:'scale(1)',...shade(0)},{transform:'translateY(8px) scale(.96)',...shade(.15)}],timing));
     incoming=deck.animate([{transform:'translateX('+offset+'px)',opacity:1},{transform:'translateX(0)',opacity:1}],timing);
    }
    animations.push(incoming,date.animate([{opacity:0},{opacity:1}],timing),
@@ -115,14 +102,14 @@ export function createDayTransition(stage            ,deck            ,date     
    if(!interactive){
     incoming.onfinish=cleanup;incoming.oncancel=cleanup;
    }else{
-    for(const a of [...animations,...shadeAnimations]){a.pause();a.currentTime=0;}
+    for(const a of animations){a.pause();a.currentTime=0;}
    }
   }catch{cleanup();return null;}
   return {
    move(distance       ){
     if(done||settling)return;
     progress=Math.max(0,Math.min(1,distance/Math.abs(offset)));
-    for(const a of [...animations,...shadeAnimations])a.currentTime=progress*1000;
+    for(const a of animations)a.currentTime=progress*1000;
    },
    finish(commit        ){
     if(done||settling)return;
@@ -134,7 +121,7 @@ export function createDayTransition(stage            ,deck            ,date     
      if(done)return;
      const t=Math.min(1,(now-start)/duration),ease=1-Math.pow(1-t,3);
      const p=from+(to-from)*ease;
-     for(const a of [...animations,...shadeAnimations])a.currentTime=p*1000;
+     for(const a of animations)a.currentTime=p*1000;
      if(t<1)frame=requestAnimationFrame(tick);else cleanup();
     };
     frame=requestAnimationFrame(tick);
