@@ -2,7 +2,7 @@ import {seasonalInfo,twelveAction,seasonalAdvice,purposes,calendarMarkers,marker
 import {initializeRadar} from './radar.js';
 import {createDayTransition,createContentFade} from './day-motion.js';
 import {initializeMap} from './map.js';
-import {SUPPORTED_DATE_MIN,SUPPORTED_DATE_MAX,formatSupportedDate,cardIds,validateCardLayout,validateFavorites,validateFavoriteDock,favoriteKey,restoreProfile,directions,directionBounds,labels,stars,ordinal,parseBirthInput,shift,jstDate,jstMinute,needsSide,birthStar,evaluateDay,evaluateLongOuting,evaluateHour,hourSegments,hourRecommendations,coordinates} from './engine.js';
+import {buildHomeReading,SUPPORTED_DATE_MIN,SUPPORTED_DATE_MAX,formatSupportedDate,cardIds,validateCardLayout,validateFavorites,validateFavoriteDock,favoriteKey,restoreProfile,directions,directionBounds,labels,stars,ordinal,parseBirthInput,shift,jstDate,jstMinute,needsSide,birthStar,evaluateDay,evaluateLongOuting,evaluateHour,hourSegments,hourRecommendations,coordinates} from './engine.js';
                                                                                                             
 
 const $=(id       )            =>{const el=document.getElementById(id);if(!el)throw Error('画面要素がありません');return el;};
@@ -270,8 +270,13 @@ function renderDaily(){
  text('daily-markers',markers.join(' ・ '));
  btn('prev').disabled=date<=min;btn('next').disabled=date>=max;
  draw(r);
- text('reading',!r?(inRange(date)?'設定から生年月日を登録すると、日別の方位を確認できます。':'対応期間は'+supportYears+'年です。'):
- dailyCopy(r));
+ const reading=$('reading');
+ if(r){
+  reading.replaceChildren(...buildHomeReading(r).map(part=>{
+   if(!part.kind){const plain=document.createElement('span');plain.textContent=part.text;return plain;}
+   const emphasis=document.createElement('strong');emphasis.className='reading-'+part.kind;emphasis.textContent=part.text;return emphasis;
+  }));
+ }else text('reading',inRange(date)?'設定から生年月日を登録すると、日別の方位を確認できます。':'対応期間は'+supportYears+'年です。');
  text('reason',r?reasonCopy(r):'生年月日を設定してください。');
  let next            =null;
  if(result(date))for(let n=1;n<=366;n++){const d=shift(date,n);if(d>max)break;const candidate=result(d);if(candidate&&candidate.score>=4){next=candidate;break;}}

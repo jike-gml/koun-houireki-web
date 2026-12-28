@@ -876,3 +876,10 @@ body.card-editing #home-return,body:has(dialog[open]) #home-return{display:none}
 @media (hover:hover) {
  .rank-row .rank-way:hover { text-decoration:underline; }
 }
+
+/* ホームの読み解きは重要な語句を文章の中で強調する。 */
+.reading-panel .reading-good { color:var(--good); }
+.reading-panel .reading-relation { color:var(--gold); }
+.reading-panel .reading-caution { color:var(--warn); }
+.reading-panel .reading-action { color:inherit; }
+.reading-panel :is(.reading-good,.reading-relation,.reading-caution,.reading-action) { font-weight:700; }

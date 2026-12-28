@@ -347,3 +347,61 @@ export function hourRecommendations(birth       ,side          ,dates,cutoff=nul
   }
   return daily.sort(compare).slice(0,3).map(({daytime,strength,...c})=>c);
 }
+
+                                                                                        
+// 日付に応じて表現を選び、再描画や日付を戻したときも同じ文章を使う。
+export function buildHomeReading(r       )                   {
+ const parts                  =[];
+ const add=(text       ,kind                         )=>{if(text)parts.push(kind?{text,kind}:{text});};
+ const seed=ordinal(r.date);
+ const choose=    (items    ,offset=0)  =>items[((seed+offset)%items.length+items.length)%items.length];
+ const d=directions.filter(x=>x in r.good).sort((a,b)=>(r.good[b]||0)-(r.good[a]||0))[0];
+ if(!d){
+  const c=directions.find(x=>x in r.conditional);
+  if(c){
+   add(c,'action');add('は'+r.primary+'盤で好相性ですが、'+(r.conditional[c]||[]).join('・')+'が重なります。');
+  }else add(r.primary+'盤の相性と注意条件を照合した結果、吉方位の候補はありません。');
+  const a=choose([
+   ['急がずに','予定と予算を','見直してみましょう。'],
+   ['次の外出に備えて、','無理のない計画','を立ててみてください。'],
+   ['今日は','支出や予定の整理','に時間を充てるのもよいでしょう。']
+  ]);
+  add(a[0]);add(a[1],'action');add(a[2]);
+  return parts;
+ }
+ const detail=r.details[d],relation=detail.relations.at(-1)||'比和';
+ const variant=choose([0,1,2],directions.indexOf(d));
+ if(variant===0&&r.score===5){
+  add(r.primary+'盤の総合評価は上位で、');add(d,'good');add('が');add(relation,'relation');add('に当たります。');
+ }else if(variant===1){
+  add(r.primary+'盤の');add(relation,'relation');add('に当たるのは');add(d,'good');add('です。');
+ }else{
+  add(d,'good');add('は'+r.primary+'盤の');add(relation,'relation');add('に当たります。');
+ }
+ const actions                                  ={
+  生気:[
+   ['進めたい予定があれば、','必要な準備を一つ','整えてみましょう。'],
+   ['新しい予定に向けて、','小さな一歩','を踏み出してみてください。'],
+   ['買い物の前に、','予算と目的','を確認しておくとよいでしょう。'],
+   ['気になる計画は、','着手する順番','を決めるところから始めましょう。']
+  ],
+  比和:[
+   ['予定を詰め込まず、','今の計画を確認する時間','を取ってみましょう。'],
+   ['家計や予定を、','落ち着いて見直す','のによい日でしょう。'],
+   ['いつもの行動を大切に、','支出の予定','を整理してみてください。'],
+   ['進行中のことは、','必要な確認を一つ','済ませておくとよいでしょう。']
+  ],
+  退気:[
+   ['急いで進めず、','支出や予定の整理','に時間を使ってみましょう。'],
+   ['新しい予定は慎重に。','予算の確認','から始めてみてください。'],
+   ['無理に動くより、','次の行動の準備','を整えるとよいでしょう。'],
+   ['判断を急がず、','必要な情報の確認','を優先してみましょう。']
+  ]
+ };
+ const key=relation==='生気'||relation==='比和'||relation==='退気'?relation:'比和';
+ const a=choose(actions[key]);
+ add(a[0]);add(a[1],'action');add(a[2]);
+ const cautions=directions.filter(x=>x in r.caution);
+ if(cautions.length){add('注意方位は');add(cautions.join('・'),'caution');add('です。');}
+ return parts;
+}
