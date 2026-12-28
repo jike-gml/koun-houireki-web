@@ -227,12 +227,17 @@
 .edit-card-entry {display:block;margin:8px 0 12px auto;font-size:13px;color:var(--soft);}
 .edit-card-entry[hidden],.card-remove[hidden],.card-edit-guide[hidden],:is(#card-restore-area,[data-motion-id=card-restore-area])[hidden] {display:none!important;}
 .card-edit-guide {
- position:fixed;top:8px;left:50%;transform:translateX(-50%);
- z-index:30;width:min(calc(100% - 20px),448px);max-height:45dvh;overflow:auto;
- padding:6px 10px;border:1px solid var(--gold);border-radius:12px;
+ --edit-guide-rgb:21,35,49;
+ position:fixed;inset:auto 0 0;transform:none;
+ z-index:30;width:auto;max-height:45dvh;overflow:auto;
+ padding:8px max(12px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));
+ border:0;border-radius:0;
  clip-path:none;mask:none;
- background:var(--panel);color:var(--txt);box-shadow:0 6px 24px #0005;
+ background:rgba(var(--edit-guide-rgb),.5);
+ background:color-mix(in srgb,var(--panel) 50%,transparent);
+ color:var(--txt);box-shadow:none;
 }
+:root[data-theme=light] .card-edit-guide {--edit-guide-rgb:255,255,255;}
 .card-edit-header {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 8px;}
 .card-edit-header .card-edit-actions {margin:0;}
 .card-edit-guide h2 {font-size:18px;margin:0;}
@@ -258,7 +263,8 @@ body.card-editing .card-dragging {border-color:var(--gold);box-shadow:0 8px 24px
 body.card-editing .daily-cards .drop-before::after,
 body.card-editing .daily-cards .drop-after::after {background:var(--gold);}
 body.card-editing .countbox .omen-line {padding-right:36px;}
-body.card-editing .daily-cards {scroll-margin-top:48dvh;}
+body.card-editing .daily-cards {scroll-margin-bottom:45dvh;}
+body.card-editing main {padding-bottom:calc(45dvh + env(safe-area-inset-bottom,0px));}
 
 /* 日付や表示モードを変えても「今日」ラベルの行を確保する。 */
 #daily.screen {margin-top:4px;}
@@ -980,3 +986,9 @@ html:has(.daily-deck-stage[data-transitioning=true])::-webkit-scrollbar-corner {
   display:none;
  }
 }
+
+/* 八方盤と差し替え可能なカードを同じ外幅にそろえる。 */
+.daily-deck-stage,.daily-deck,.daily-frame,.daily-cards,.daily-cards > .block {
+ box-sizing:border-box;inline-size:100%;min-inline-size:0;max-inline-size:none;
+}
+.daily-cards > .block {margin-inline:0;}
