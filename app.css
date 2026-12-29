@@ -2070,6 +2070,10 @@ html:has(.daily-deck-stage[data-transitioning=true])::-webkit-scrollbar-corner {
 @keyframes reason-fade {from {opacity:0;} to {opacity:1;}}
 
 /* 変更可能カードのタブマークに左右の余白を確保する。 */
-.daily-cards .card-reorder {padding-inline:3px;justify-items:center;}
+.daily-cards .card-reorder {padding-inline:5px;justify-items:center;}
 
-.daily-cards .card-footer {right:3px;bottom:3px;}
+ .daily-cards .card-footer {right:5px;bottom:5px;}
+
+/* 設定中の操作ボタンはカード端から8px離す。 */
+body.card-editing .daily-cards .card-footer {right:8px;bottom:8px;}
+body.card-editing .daily-cards .card-remove {top:8px;right:8px;}
