@@ -1547,7 +1547,7 @@ html:has(.daily-deck-stage[data-transitioning=true])::-webkit-scrollbar-corner {
  display:block;margin:0;padding:10px 0;
 }
 .reading-panel :is(#reason,[data-motion-id=reason]) {
- margin:10px 0 0;padding:0;
+ margin:6px 0 0;padding:0;
 }
 .daily-cards .card-title-row {
  margin:0 0 8px;padding:0 0 5px;
@@ -2068,3 +2068,6 @@ html:has(.daily-deck-stage[data-transitioning=true])::-webkit-scrollbar-corner {
 /* 判定理由は位置を動かさず、透明度だけで展開する。 */
 .reading-panel :is(#detail,[data-motion-id=detail])[open] > :is(#reason,[data-motion-id=reason]) {animation:reason-fade .22s ease both;}
 @keyframes reason-fade {from {opacity:0;} to {opacity:1;}}
+
+/* 変更可能カードのタブマークに左右の余白を確保する。 */
+.daily-cards .card-reorder {padding-inline:5px;justify-items:center;}
