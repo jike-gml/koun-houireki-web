@@ -1544,10 +1544,10 @@ html:has(.daily-deck-stage[data-transitioning=true])::-webkit-scrollbar-corner {
 
 /* 判定理由の見出しと本文の上下に余白をそろえる。 */
 .reading-panel :is(#detail,[data-motion-id=detail]) {
- margin:0;padding:10px 0;
+ display:block;margin:0;padding:10px 0;
 }
 .reading-panel :is(#reason,[data-motion-id=reason]) {
- margin:10px 0 0;
+ margin:0;padding:10px 0 0;
 }
 .daily-cards .card-title-row {
  margin:0 0 8px;padding:0 0 5px;
@@ -2060,3 +2060,5 @@ html:has(.daily-deck-stage[data-transitioning=true])::-webkit-scrollbar-corner {
  }
 }
 
+
+.daily-frame .daily-favorite-action {margin-block:5px;}
