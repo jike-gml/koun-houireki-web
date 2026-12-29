@@ -1547,7 +1547,7 @@ html:has(.daily-deck-stage[data-transitioning=true])::-webkit-scrollbar-corner {
  display:block;margin:0;padding:10px 0;
 }
 .reading-panel :is(#reason,[data-motion-id=reason]) {
- margin:6px 0 0;padding:0;
+ margin:3px 0 0;padding:0;
 }
 .daily-cards .card-title-row {
  margin:0 0 8px;padding:0 0 5px;
@@ -2070,4 +2070,6 @@ html:has(.daily-deck-stage[data-transitioning=true])::-webkit-scrollbar-corner {
 @keyframes reason-fade {from {opacity:0;} to {opacity:1;}}
 
 /* 変更可能カードのタブマークに左右の余白を確保する。 */
-.daily-cards .card-reorder {padding-inline:5px;justify-items:center;}
+.daily-cards .card-reorder {padding-inline:3px;justify-items:center;}
+
+.daily-cards .card-footer {right:3px;bottom:3px;}
