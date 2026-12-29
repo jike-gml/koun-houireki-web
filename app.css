@@ -2062,3 +2062,5 @@ html:has(.daily-deck-stage[data-transitioning=true])::-webkit-scrollbar-corner {
 
 
 .daily-frame .daily-favorite-action {margin-block:5px;}
+
+.reading-panel :is(#detail,[data-motion-id=detail]) > summary {line-height:13px;}
