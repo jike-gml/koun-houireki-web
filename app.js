@@ -1350,7 +1350,7 @@ function renderFavoriteList(){
   };
   displayNote();if(favoriteEditing)edit.hidden=true;editor.append(field,deleteNote,cancelNote,saveNote);card.append(edit,editor);container.append(card);
  }
- bulk.disabled=!rows.length;tickFavorites();
+ tickFavorites();
 }
 btn('favorite-toggle').onclick=()=>toggleFavorite(currentFavorite());
 btn('month-favorite').onclick=()=>{if(selected)toggleFavorite({date:selected});};
