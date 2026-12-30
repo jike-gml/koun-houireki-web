@@ -155,7 +155,7 @@ function renderReason(r            ){
  const names=r.centers.length===1?['日']:['年','月','日','時'];
  const header=document.createElement('p');header.className='reason-summary';
  header.textContent='本命星 '+stars[r.honmei]+' ／ '+r.centers.map((n,i)=>names[i]+'盤 '+stars[n]).join('・');
- root.append(header);
+ const list=document.createElement('div');list.className='reason-grid';root.append(header,list);
  for(const d of directions){
   const x=r.details[d],row=document.createElement('div');row.className='reason-row';
   const name=document.createElement('strong');name.className='reason-direction';name.textContent=d;
@@ -165,7 +165,7 @@ function renderReason(r            ){
   value.append(relation);
   const why=x.reasons.flat();
   if(why.length){const cautions=document.createElement('div');cautions.className='reason-notes';cautions.textContent=why.join('・');value.append(cautions);}
-  row.append(name,value);root.append(row);
+  row.append(name,value);list.append(row);
  }
 }
 // 方位の境界は着色の有無にかかわらず表示する。
