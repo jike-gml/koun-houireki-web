@@ -2127,3 +2127,10 @@ body.card-editing .daily-cards .card-footer .card-remove {position:static;flex:n
  .daily-pair:not(.radar-layout):has(.hour-detail:not([hidden])) > .reading-panel > :is(#detail,[data-motion-id=detail]) {grid-row:4;}
  .reason-grid {column-gap:5px;}
 }
+
+/* 鑑定結果の見出しとお気に入りボタンの位置を調整する。 */
+.reading-panel :is(#detail,[data-motion-id=detail]) > summary {font-size:calc(12px + 2pt);}
+.daily-frame .daily-favorite-action,
+.daily-frame:has(.daily-pair:not([hidden]):not(.expanded):not(.radar-layout)) .daily-favorite-action {
+ inline-size:100%;margin-inline:0;justify-content:center;
+}
