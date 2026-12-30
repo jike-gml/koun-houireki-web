@@ -1215,11 +1215,11 @@ function closeFavoritePanel(direction){
 }
 function openFavoritePanel(){
  if(!favoriteItems().length||favoriteDialog.open)return;
- setBulk(false);
+ setFavoriteEditing(false);
  favoriteDialog.dataset.side=(profile.favoriteDock?.side??'right');
  favoriteFilter='all';
  favoriteDialog.classList.remove('favorite-closing');
- renderFavoriteList();favoriteDialog.showModal();btn('favorite-close').focus({preventScroll:true});
+ renderFavoriteList();favoriteDialog.showModal();btn('favorite-edit').focus({preventScroll:true});
 }
 function openFavorite(f         ){
  // 一覧を閉じてから対象の日時を表示する。
@@ -1243,43 +1243,22 @@ function favoriteClock(f,now){
  if(active)return ['終了まで'+span,'live'];
  return [seconds<60?'まもなく開始':'あと'+span,seconds<=600?'soon':seconds<86400?'near':'future'];
 }
-const favList=$('favorite-list'),bulk=document.createElement('button'),bar=document.createElement('div'),drop=document.createElement('button');
-bulk.type=drop.type='button';bulk.id='fav-edit';bulk.textContent='編集';
-btn('favorite-close').before(bulk);
-bar.id='fav-bar';bar.innerHTML='<button type="button">全選択</button><span aria-live="polite"></span>';
-favList.before(bar);favList.after(drop);drop.id='fav-drop';bar.hidden=drop.hidden=true;
-let editingFav=false,favTimer,rows=[];
-const marked=new Set();
-function syncBulk(){
- const n=marked.size;
- bar.lastChild.textContent=n+'件選択中';
- bar.firstChild.textContent=n===rows.length?'全選択解除':'全選択';
- drop.disabled=!n;drop.textContent='選択した'+n+'件を解除';
- for(const {check,card} of rows){
-  check.checked=marked.has(check.value);card.classList.toggle('marked',check.checked);
- }
+let favoriteEditing=false,favTimer,rows=[];
+function setFavoriteEditing(on        ){
+ favoriteEditing=on;
+ btn('favorite-edit').textContent=on?'完了':'編集';
+ btn('favorite-edit').setAttribute('aria-pressed',String(on));
+ favoriteDialog.classList.toggle('favorite-editing',on);
 }
-function setBulk(on){
- editingFav=on;marked.clear();bulk.textContent=on?'キャンセル':'編集';
- bar.hidden=drop.hidden=!on;favoriteDialog.classList.toggle('selecting',on);
- for(const b of favoriteDialog.querySelectorAll('.favorite-sort button'))b.disabled=on;
- for(const {check,open} of rows){check.hidden=!on;open.tabIndex=on?-1:0;}
- syncBulk();
+function removeFavoriteDirect(f         ){
+ if(!favoriteEditing)return;
+ try{
+  save({...profile,favorites:favoriteItems().filter(x=>favoriteKey(x)!==favoriteKey(f))});
+  renderFavoriteList();text('favorite-status','お気に入りを削除しました。');
+ }catch(e){text('favorite-status',String(e));}
 }
-bulk.onclick=()=>setBulk(!editingFav);
-bar.firstChild.onclick=()=>{
- if(marked.size===rows.length)marked.clear();else rows.forEach(x=>marked.add(x.check.value));
- syncBulk();
-};
-function remainingFavorites(items,keys){return items.filter(f=>!keys.has(favoriteKey(f)));}
-drop.onclick=()=>{
- if(!marked.size||!confirm('選択した'+marked.size+'件のお気に入りを解除しますか？\n登録したメモも削除されます。'))return;
- const count=marked.size;
- try{save({...profile,favorites:remainingFavorites(favoriteItems(),marked)});}
- catch(e){alert(String(e));return;}
- setBulk(false);renderFavoriteList();text('favorite-status',count+'件を解除しました。');
- if(!favoriteItems().length)closeFavoritePanel();
-};
+btn('favorite-edit').onclick=()=>{setFavoriteEditing(!favoriteEditing);renderFavoriteList();};
+favoriteDialog.addEventListener('close',()=>{if(!favoriteDialog.open)setFavoriteEditing(false);});
 function notePrompt(clock){
  return clock.dataset.state==='past'?'この日の出来事をメモする':'タップしてメモを編集';
 }
@@ -1297,7 +1276,7 @@ function tickFavorites(){
  }
  if(!document.hidden)favTimer=setTimeout(tickFavorites,60000-now%60000+30);
 }
-favoriteDialog.addEventListener('close',()=>{if(!favoriteDialog.open){clearTimeout(favTimer);setBulk(false);}});
+favoriteDialog.addEventListener('close',()=>{if(!favoriteDialog.open){clearTimeout(favTimer);setFavoriteEditing(false);}});
 document.addEventListener('visibilitychange',()=>{if(favoriteDialog.open)tickFavorites();});
 
 function renderFavoriteList(){
@@ -1315,7 +1294,6 @@ function renderFavoriteList(){
   const open=document.createElement('button');open.type='button';open.className='favorite-card-open';
   const check=document.createElement('input');check.type='checkbox';check.hidden=true;check.value=favoriteKey(f);
   check.setAttribute('aria-label',fmt(f.date)+(f.minute||'')+'を選択');
-  check.onchange=()=>{if(check.checked)marked.add(check.value);else marked.delete(check.value);syncBulk();};
   const left=document.createElement('span');left.className='fav-plate';
   const method=document.createElement('span');method.textContent=f.minute?'年月日時盤':'日盤';
   method.className='fav-kind';
@@ -1333,8 +1311,14 @@ function renderFavoriteList(){
    ways(info,r);right.append(info);
   }
   right.append(clock);open.append(left,right);
-  open.onclick=()=>editingFav?check.click():openFavorite(f);
-  card.append(check,open);
+  open.onclick=()=>{if(!favoriteEditing)openFavorite(f);};
+  card.append(open);
+  if(favoriteEditing){
+   open.tabIndex=-1;
+   const remove=document.createElement('button');remove.type='button';remove.className='favorite-card-delete';remove.textContent='✕';
+   remove.setAttribute('aria-label',fmt(f.date)+(f.minute?' '+f.minute:'')+'のお気に入りを削除');
+   remove.onclick=()=>removeFavoriteDirect(f);card.append(remove);
+  }
   const edit=document.createElement('button');edit.type='button';edit.className='fav-note';rows.push({check,card,clock,f,open,edit});
   const editor=document.createElement('div');editor.hidden=true;editor.className='favorite-memo-editor';
   const field=document.createElement('textarea');field.maxLength=120;field.setAttribute('aria-label','お気に入りのメモ');
@@ -1364,7 +1348,7 @@ function renderFavoriteList(){
    const value=field.value.trim();
    if(value)commitNote(value);else if(note)deleteNote.onclick();else cancelNote.onclick();
   };
-  displayNote();editor.append(field,deleteNote,cancelNote,saveNote);card.append(edit,editor);container.append(card);
+  displayNote();if(favoriteEditing)edit.hidden=true;editor.append(field,deleteNote,cancelNote,saveNote);card.append(edit,editor);container.append(card);
  }
  bulk.disabled=!rows.length;tickFavorites();
 }
