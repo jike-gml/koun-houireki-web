@@ -2137,7 +2137,7 @@ body.card-editing .daily-cards .card-footer .card-remove {position:static;flex:n
 /* お気に入りの登録ボタンと一覧の編集操作。 */
 .daily-frame .daily-favorite-action,
 .daily-frame:has(.daily-pair:not([hidden]):not(.expanded):not(.radar-layout)) .daily-favorite-action {
- inline-size:100%;margin-inline:0;justify-content:flex-start;
+ inline-size:100%;margin-inline:0;justify-content:flex-end;
 }
 .favorite-card {position:relative;}
 .favorite-card-delete {
