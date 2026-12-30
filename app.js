@@ -149,15 +149,24 @@ function dailyCopy(r       )        {
  const support=r.score===5?'日盤の総合評価は上位です。':'';
  return d+'が'+r.primary+'盤の'+relation+'に当たる候補です。'+support+phrases[relation];
 }
-function reasonCopy(r       )        {
+function renderReason(r            ){
+ const root=$('reason');root.replaceChildren();
+ if(!r){root.textContent='生年月日を設定してください。';return;}
  const names=r.centers.length===1?['日']:['年','月','日','時'];
- const boards=r.centers.map((n,i)=>names[i]+'盤 '+stars[n]).join('／');
- const lines=directions.map(d=>{
-  const x=r.details[d],rel=x.relations.map((v,i)=>names[i]+'盤 '+v).join('・');
-  const why=x.reasons.flat().join('・');
-  return d+'　'+rel+(why?' ／ '+why:'');
- });
- return stars[r.honmei]+'／'+boards+'。\n'+lines.join('\n');
+ const header=document.createElement('p');header.className='reason-summary';
+ header.textContent='本命星 '+stars[r.honmei]+' ／ '+r.centers.map((n,i)=>names[i]+'盤 '+stars[n]).join('・');
+ root.append(header);
+ for(const d of directions){
+  const x=r.details[d],row=document.createElement('div');row.className='reason-row';
+  const name=document.createElement('strong');name.className='reason-direction';name.textContent=d;
+  const value=document.createElement('div');value.className='reason-value';
+  const relation=document.createElement('div');
+  relation.textContent=x.relations.map((v,i)=>names[i]+'盤 '+v).join('・');
+  value.append(relation);
+  const why=x.reasons.flat();
+  if(why.length){const cautions=document.createElement('div');cautions.className='reason-notes';cautions.textContent=why.join('・');value.append(cautions);}
+  row.append(name,value);root.append(row);
+ }
 }
 // 方位の境界は着色の有無にかかわらず表示する。
 function drawDirectionGuides(){
@@ -286,7 +295,7 @@ function renderDaily(){
    const emphasis=document.createElement('strong');emphasis.className='reading-'+part.kind;emphasis.textContent=part.text;return emphasis;
   }));
  }else text('reading',inRange(date)?'設定から生年月日を登録すると、日別の方位を確認できます。':'対応期間は'+supportYears+'年です。');
- text('reason',r?reasonCopy(r):'生年月日を設定してください。');
+ renderReason(r);
  let next            =null;
  if(result(date))for(let n=1;n<=366;n++){const d=shift(date,n);if(d>max)break;const candidate=result(d);if(candidate&&candidate.score>=4){next=candidate;break;}}
  $('count').hidden=!next;
