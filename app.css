@@ -2134,3 +2134,18 @@ body.card-editing .daily-cards .card-footer .card-remove {position:static;flex:n
 .daily-frame:has(.daily-pair:not([hidden]):not(.expanded):not(.radar-layout)) .daily-favorite-action {
  inline-size:100%;margin-inline:0;justify-content:center;
 }
+/* お気に入りの登録ボタンと一覧の編集操作。 */
+.daily-frame .daily-favorite-action,
+.daily-frame:has(.daily-pair:not([hidden]):not(.expanded):not(.radar-layout)) .daily-favorite-action {
+ inline-size:100%;margin-inline:0;justify-content:flex-start;
+}
+.favorite-card {position:relative;}
+.favorite-card-delete {
+ position:absolute;top:8px;right:8px;width:40px;height:40px;min-width:40px;min-height:40px;
+ display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:9px;
+ background:var(--panel);color:var(--txt);font-size:19px;z-index:2;
+}
+.favorite-editing .favorite-card-open {padding-top:40px;cursor:default;}
+.favorite-card-actions[hidden] {display:none!important;}
+.favorite-close-bottom {display:block;margin:14px auto 0;min-height:40px;padding:5px 18px;}
+.favorite-header #favorite-edit {font:600 14px var(--koun-gothic);padding:4px 10px;}
