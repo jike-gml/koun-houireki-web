@@ -2149,3 +2149,8 @@ body.card-editing .daily-cards .card-footer .card-remove {position:static;flex:n
 .favorite-card-actions[hidden] {display:none!important;}
 .favorite-close-bottom {display:block;margin:14px auto 0;min-height:40px;padding:5px 18px;}
 .favorite-header #favorite-edit {font:600 14px var(--koun-gothic);padding:4px 10px;}
+
+/* ホームの説明文は吉方と注意方位だけに色を使用する。 */
+.reading-panel :is(#reading,[data-motion-id=reading]) {color:#1a1a1a;}
+.reading-panel :is(#reading,[data-motion-id=reading]) :is(.reading-relation,.reading-action) {color:inherit;}
+:root[data-theme=dark] .reading-panel :is(#reading,[data-motion-id=reading]) {color:#e6e6e6;}
