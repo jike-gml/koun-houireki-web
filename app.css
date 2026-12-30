@@ -2100,3 +2100,30 @@ body.card-editing .daily-cards .card-footer .card-remove {position:static;flex:n
 .reason-row {display:grid;grid-template-columns:2em minmax(0,1fr);gap:6px;padding:3px 0;border-top:1px solid var(--line);}
 .reason-direction {font-family:var(--koun-gothic);}
 .reason-notes {color:var(--soft);}
+
+/* 八方盤の下に鑑定結果を置き、拡大時も2列表示時も維持する。 */
+.daily-pair:not(.radar-layout) > .reading-panel {display:contents;}
+.daily-pair:not(.radar-layout) {row-gap:8px;}
+.daily-pair:not(.radar-layout) > .compass-panel {grid-column:1;grid-row:1;}
+.daily-pair:not(.radar-layout) > .reading-panel > .copy {grid-column:2;grid-row:1;min-width:0;}
+.daily-pair:not(.radar-layout) > .reading-panel > .hour-detail {grid-column:2;grid-row:2;min-width:0;}
+.daily-pair:not(.radar-layout) > .reading-panel > :is(#detail,[data-motion-id=detail]) {
+ grid-column:1 / -1;grid-row:2;min-width:0;
+ border-top:1px solid var(--line);margin:0;padding:8px 0 0;
+}
+.daily-pair:not(.radar-layout):has(.hour-detail:not([hidden])) > .reading-panel > :is(#detail,[data-motion-id=detail]) {grid-row:3;}
+.daily-pair.expanded:not(.radar-layout) > .reading-panel > .copy {grid-column:1;grid-row:2;}
+.daily-pair.expanded:not(.radar-layout) > .reading-panel > .hour-detail {grid-column:1;grid-row:3;}
+.daily-pair.expanded:not(.radar-layout) > .reading-panel > :is(#detail,[data-motion-id=detail]) {grid-row:3;}
+.daily-pair.expanded:not(.radar-layout):has(.hour-detail:not([hidden])) > .reading-panel > :is(#detail,[data-motion-id=detail]) {grid-row:4;}
+.reading-panel :is(#detail,[data-motion-id=detail]) > summary {white-space:nowrap;}
+.reason-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,auto);grid-auto-flow:column;column-gap:10px;}
+.reason-row {align-content:start;grid-template-columns:2em minmax(0,1fr);}
+@media(max-width:305px) {
+ .daily-pair:not(.radar-layout) {grid-template-columns:minmax(0,1fr);}
+ .daily-pair:not(.radar-layout) > .reading-panel > .copy {grid-column:1;grid-row:2;}
+ .daily-pair:not(.radar-layout) > .reading-panel > .hour-detail {grid-column:1;grid-row:3;}
+ .daily-pair:not(.radar-layout) > .reading-panel > :is(#detail,[data-motion-id=detail]) {grid-row:3;}
+ .daily-pair:not(.radar-layout):has(.hour-detail:not([hidden])) > .reading-panel > :is(#detail,[data-motion-id=detail]) {grid-row:4;}
+ .reason-grid {column-gap:5px;}
+}
