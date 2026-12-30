@@ -2077,3 +2077,10 @@ html:has(.daily-deck-stage[data-transitioning=true])::-webkit-scrollbar-corner {
 /* 設定中の操作ボタンはカード端から10px離す。 */
 body.card-editing .daily-cards .card-footer {right:10px;bottom:10px;}
 body.card-editing .daily-cards .card-remove {top:10px;right:10px;}
+
+/* 設定中の非表示ボタンを移動ボタンの左にそろえる。 */
+body.card-editing .daily-cards .card-footer {display:flex;align-items:center;gap:6px;}
+body.card-editing .daily-cards .card-footer .card-remove {position:static;flex:none;width:40px;height:40px;min-height:40px;}
+.daily-cards .card-step {width:40px;height:40px;min-height:40px;padding:0;border:1px solid var(--gold);color:var(--gold);font-size:21px;line-height:1;}
+.daily-cards .card-step[hidden] {display:none;}
+.daily-cards .card-step:disabled {opacity:.35;}
