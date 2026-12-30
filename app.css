@@ -2084,3 +2084,19 @@ body.card-editing .daily-cards .card-footer .card-remove {position:static;flex:n
 .daily-cards .card-step {width:40px;height:40px;min-height:40px;padding:0;border:1px solid var(--gold);color:var(--gold);font-size:21px;line-height:1;}
 .daily-cards .card-step[hidden] {display:none;}
 .daily-cards .card-step:disabled {opacity:.35;}
+/* 方位の鑑定結果 */
+.reading-panel :is(#detail,[data-motion-id=detail]) > summary {
+ display:block;list-style:none;font-family:var(--koun-gothic);
+ font-size:calc(12px + 4pt);line-height:1.3;letter-spacing:normal;
+}
+.reading-panel :is(#detail,[data-motion-id=detail]) > summary::-webkit-details-marker {display:none;}
+.reading-panel :is(#detail,[data-motion-id=detail]) > summary::before {content:"▶";font-size:.8em;margin-inline-end:3px;}
+.reading-panel :is(#detail,[data-motion-id=detail])[open] > summary::before {content:"▼";}
+.reading-panel :is(#reason,[data-motion-id=reason]) {
+ font-size:calc(13px - 1pt);line-height:1.5;letter-spacing:normal;white-space:normal;
+ overflow-wrap:anywhere;
+}
+.reason-summary {margin:0 0 6px;font-weight:700;}
+.reason-row {display:grid;grid-template-columns:2em minmax(0,1fr);gap:6px;padding:3px 0;border-top:1px solid var(--line);}
+.reason-direction {font-family:var(--koun-gothic);}
+.reason-notes {color:var(--soft);}
