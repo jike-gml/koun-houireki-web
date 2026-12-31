@@ -2154,3 +2154,48 @@ body.card-editing .daily-cards .card-footer .card-remove {position:static;flex:n
 .reading-panel :is(#reading,[data-motion-id=reading]) {color:#1a1a1a;}
 .reading-panel :is(#reading,[data-motion-id=reading]) :is(.reading-relation,.reading-action) {color:inherit;}
 :root[data-theme=dark] .reading-panel :is(#reading,[data-motion-id=reading]) {color:#e6e6e6;}
+
+/* 共通の文字スタイル */
+:root {
+ --type-title:24px;
+ --type-heading:18px;
+ --type-copy:16px;
+ --type-detail:14px;
+ --type-control:14px;
+ --type-number:16px;
+}
+body {font-family:var(--koun-gothic);letter-spacing:normal;line-height:1.5;}
+.mast h1 {
+ font-family:var(--koun-mincho);font-size:var(--type-title);
+ letter-spacing:.05em;line-height:1.3;
+}
+.block h2,.card-title-row h2,.daily-card-heading h2,.settings-head h2,.calendar-help-header h2 {
+ font-family:var(--koun-mincho);font-size:var(--type-heading);
+ letter-spacing:.02em;line-height:1.35;
+}
+.reading-panel .copy,.week-copy,.season-advice,.action-basis,.direction-memo-copy {
+ font-family:var(--koun-mincho);font-size:var(--type-copy);
+ letter-spacing:.06em;line-height:1.7;
+}
+.reading-panel :is(#reason,[data-motion-id=reason]),
+.settings-panel p,.favorite-memo,.favorite-ways,.rank-help,.long-outing-details {
+ font-family:var(--koun-mincho);font-size:var(--type-detail);
+ letter-spacing:.02em;line-height:1.5;
+}
+.reading-panel :is(#detail,[data-motion-id=detail]) > summary,
+.favorite-header h2,.monthHead h2 {
+ font-size:var(--type-heading);letter-spacing:.02em;line-height:1.35;
+}
+.settings-panel button,.favorite-dialog button:not(.favorite-card-delete),
+.calendar-nav button,.radar-modes button,.favorite-toggle,.zoom-compass,
+.card-edit-guide button,.edit-card-entry,.map-consent-reset {
+ font-family:var(--koun-gothic);font-size:var(--type-control);
+ letter-spacing:normal;line-height:1.3;
+}
+.datebar h2,.favorite-card-open .favorite-date,.favorite-card-open .favorite-time,
+.favorite-date-block,.fav-info > strong,.fav-time,.rank-date,.rank-time {
+ font-family:var(--koun-gothic);font-size:var(--type-number);
+ letter-spacing:normal;line-height:1.4;
+}
+/* 主要日付と記号には視認性のための階層を残す。 */
+.datebar h2 {font-size:clamp(20px,6vw,26px);}
